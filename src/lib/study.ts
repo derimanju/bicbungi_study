@@ -1,21 +1,42 @@
 // 학습 세트 구성 — 새 개념 / 복습 / 약점 / 무한 연습 (docs/SPEC.md 2.1, 2.4)
-import type { Concept, GlossaryEntry, Rng, State, Subject } from './types';
+import type { Concept, GlossaryEntry, Rng, State } from './types';
 
 export type Item =
   | { k: 'c'; id: string }
   | { k: 'q'; id: string }
   | { k: 'm'; lab: string; pr: string; txt: string; ch: string[]; a: number; e: string; c: string | null };
 
-/** 출제 비중이 큰 과목부터, 과목마다 아직 안 본 개념 1개씩 */
-export function freshConcepts(concepts: Concept[], subjects: Subject[], st: State): Concept[] {
-  const order = [...subjects].sort((a, b) => b.topUnitWeightPct - a.topUnitWeightPct);
+export const NEW_PER_SESSION = 3; // 평일 목표(새 개념 3개)와 같음
+
+/**
+ * 다음에 배울 개념 (최대 n개).
+ * 계획 주차 순 → 같은 주차는 data 순서. 선수 개념을 아직 안 봤으면 건너뛰고,
+ * 같은 세트 안에서 선수 개념을 먼저 배우면 그 뒤에 넣을 수 있다.
+ */
+export function freshConcepts(concepts: Concept[], st: State, n = NEW_PER_SESSION): Concept[] {
+  const order = concepts
+    .map((c, i) => ({ c, i }))
+    .filter(({ c }) => !st.seen[c.id])
+    .sort((a, b) => a.c.week - b.c.week || a.i - b.i)
+    .map(({ c }) => c);
+  const ok = new Set(Object.keys(st.seen));
   const out: Concept[] = [];
-  for (const s of order) {
-    const c = concepts.find(c => c.subject === s.id && !st.seen[c.id]);
-    if (c) out.push(c);
+  let added = true;
+  while (out.length < n && added) {
+    added = false;
+    for (const c of order) {
+      if (ok.has(c.id) || !c.prerequisites.every(p => ok.has(p))) continue;
+      out.push(c);
+      ok.add(c.id);
+      added = true;
+      break; // 다시 처음부터: 방금 넣은 개념이 앞쪽 카드의 선수 개념일 수 있음
+    }
   }
   return out;
 }
+
+/** 아직 안 본 개념 수 (선수 개념과 관계없이) — 오늘 목표 판정용 */
+export const unseenCount = (concepts: Concept[], st: State): number => concepts.filter(c => !st.seen[c.id]).length;
 
 export function newConceptItems(fresh: Concept[]): Item[] {
   return fresh.flatMap(c => [{ k: 'c', id: c.id } as Item, ...c.questions.map(q => ({ k: 'q', id: q.id }) as Item)]);

@@ -9,6 +9,7 @@ export interface OxQuestion {
 export interface Concept {
   id: string;
   subject: number; // subjects.json의 id (1~4)
+  week: number; // data/plan.json의 주차 (1~10). 새 개념은 이 순서로 나온다
   title: string;
   definition: string;
   easy: string;

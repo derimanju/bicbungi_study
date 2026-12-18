@@ -6,7 +6,7 @@ import { esc, linkTerms, termRegex } from '../lib/glossary';
 import { isIdle, newSession, recordEvent, type RecEvent, type StudySession } from '../lib/session';
 import { allQuestionIds, applyAnswer, dueIds, nextInterval, scheduleTomorrow, weakIds } from '../lib/srs';
 import { loadState, saveSession, saveState } from '../lib/storage';
-import { freshConcepts, isFailRisk, newConceptItems, practiceItems, shuffle, subjectStat, type Item } from '../lib/study';
+import { freshConcepts, unseenCount, isFailRisk, newConceptItems, practiceItems, shuffle, subjectStat, type Item } from '../lib/study';
 import { emptyState, type Concept, type DayLog, type OxQuestion, type State } from '../lib/types';
 
 type Mode = 'new' | 'rev' | 'weak' | 'prac';
@@ -30,7 +30,7 @@ let app: HTMLElement;
 const save = () => saveState(st);
 const due = () => dueIds(st, QIDS, today());
 const weak = () => weakIds(st, QIDS);
-const fresh = () => freshConcepts(C, subjects, st);
+const fresh = () => freshConcepts(C, st);
 const lg = (d = today()): DayLog => st.log[d] ?? (st.log[d] = { n: 0, q: 0, done: 0 });
 const subjShort = (id: number | undefined) => (id != null && SUBJ[id] ? SUBJ[id].name.split(' ')[0] : '기타');
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
@@ -39,7 +39,7 @@ const head = `<header class="top"><div><h1 style="font-size:30px">빅분기 필�
 
 function evalToday() {
   const t = today(), l = lg(t);
-  if (!l.done && isDayComplete({ log: l, date: t, dueCount: due().length, freshCount: fresh().length })) {
+  if (!l.done && isDayComplete({ log: l, date: t, dueCount: due().length, freshCount: unseenCount(C, st) })) {
     l.done = 1;
     save();
   }
@@ -59,7 +59,7 @@ function home() {
   ${planHTML()}
   ${calHTML()}
   <div class="cta">
-   <button class="btn main" id="bNew" ${nf.length ? '' : 'disabled'}>새 개념 배우기<small>${nf.length ? `과목별 1개씩 · ${nf.length}개 개념` : '모든 개념을 봤어요'}</small></button>
+   <button class="btn main" id="bNew" ${nf.length ? '' : 'disabled'}>새 개념 배우기<small>${nf.length ? `${nf[0].week}주차 계획 순서대로 · ${nf.length}개 개념` : '모든 개념을 봤어요'}</small></button>
    <button class="btn" id="bRev" ${dq.length ? '' : 'disabled'}>오늘 복습<small>${dq.length ? dq.length + '문제' : '예정된 복습 없음'}</small></button>
    <button class="btn" id="bWeak" ${wk.length ? '' : 'disabled'}>약점만 다시 풀기<small>${wk.length ? `약점 ${wk.length}문제` : '아직 약점 문제가 없어요'}</small></button>
    <button class="btn" id="bPrac" ${seen ? '' : 'disabled'}>무한 연습<small>${seen ? '배운 개념을 새로운 방식으로 · 10문제씩' : '개념을 1개 이상 배우면 열려요'}</small></button>

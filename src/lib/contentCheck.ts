@@ -11,10 +11,10 @@ const titleParts = (t: string) => t.split(/ vs | · | \(|\)/).map(x => x.trim())
 
 export interface Issue { id: string; kind: string; detail: string }
 
-export function checkContent(concepts: Concept[], glossary: GlossaryEntry[]): Issue[] {
+export function checkContent(concepts: Concept[], glossary: GlossaryEntry[], weeks = 10): Issue[] {
   const issues: Issue[] = [];
+  const byId = new Map(concepts.map(c => [c.id, c]));
   const known = [...glossary.map(g => g.term), ...concepts.flatMap(c => titleParts(c.title))];
-  const ids = new Set(concepts.map(c => c.id));
   const qids = new Set<string>();
   const knownSet = new Set(known);
   /** 그대로 풀이가 있거나, 풀이 있는 말끼리 이어 붙인 말이면 통과 (예: 이산 + 확률변수) */
@@ -37,10 +37,16 @@ export function checkContent(concepts: Concept[], glossary: GlossaryEntry[]): Is
     for (const k of ['title', 'definition', 'easy', 'examPoint'] as const)
       if (!c[k]?.trim()) issues.push({ id: c.id, kind: '빈 칸', detail: k });
 
-    // 선수 개념: 존재하고, 앞쪽에 있어야 함
+    // 계획 주차
+    if (!Number.isInteger(c.week) || c.week < 1 || c.week > weeks)
+      issues.push({ id: c.id, kind: '주차 오류', detail: String(c.week) });
+
+    // 선수 개념: 존재하고, 같은 주차 이전이어야 함
     for (const p of c.prerequisites) {
-      if (!ids.has(p)) issues.push({ id: c.id, kind: '선수 개념 없음', detail: p });
+      const pc = byId.get(p);
+      if (!pc) issues.push({ id: c.id, kind: '선수 개념 없음', detail: p });
       else if (p === c.id) issues.push({ id: c.id, kind: '자기 자신이 선수 개념', detail: p });
+      else if (pc.week > c.week) issues.push({ id: c.id, kind: '선수 개념이 더 늦은 주차', detail: `${p}(${pc.week}주) > ${c.week}주` });
     }
 
     // 문제 id 중복·형식
@@ -52,7 +58,6 @@ export function checkContent(concepts: Concept[], glossary: GlossaryEntry[]): Is
   }
   // 선수 개념 순환
   const visiting = new Set<string>(), done = new Set<string>();
-  const byId = new Map(concepts.map(c => [c.id, c]));
   const visit = (id: string, path: string[]) => {
     if (done.has(id)) return;
     if (visiting.has(id)) { issues.push({ id, kind: '선수 개념 순환', detail: [...path, id].join(' → ') }); return; }

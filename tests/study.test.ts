@@ -1,21 +1,40 @@
 import { describe, expect, it } from 'vitest';
-import { concepts, glossary, subjects } from '../src/lib/data';
-import { freshConcepts, isFailRisk, mask, multipleChoice, newConceptItems, practiceItems, subjectStat } from '../src/lib/study';
+import { concepts, glossary } from '../src/lib/data';
+import { freshConcepts, unseenCount, isFailRisk, mask, multipleChoice, newConceptItems, practiceItems, subjectStat } from '../src/lib/study';
 import { emptyState, type Rng } from '../src/lib/types';
 
 /** 고정 시드 난수 */
 const seeded = (seed: number): Rng => () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
 
-describe('새 개념 고르기', () => {
-  it('출제 비중이 큰 과목부터 과목마다 1개씩 (최대 4개)', () => {
-    const f = freshConcepts(concepts, subjects, emptyState());
-    expect(f.map(c => c.subject)).toEqual([3, 4, 1, 2]); // 63, 43, 35, 30%
-    expect(f.map(c => c.id)).toEqual(['c007', 'c010', 'c001', 'c004']);
+describe('새 개념 고르기 (계획 순서)', () => {
+  it('처음에는 1주차 카드부터 3개', () => {
+    expect(freshConcepts(concepts, emptyState()).map(c => c.id)).toEqual(['c013', 'c014', 'c015']);
   });
-  it('본 개념은 건너뛰고, 다 본 과목은 빠진다', () => {
+  it('선수 개념을 안 본 카드는 건너뛰고, 같은 세트에서 먼저 배우면 넣는다', () => {
+    // c014(모수·통계량)는 c013이 선수 개념 → c013 바로 뒤에 올 수 있다
+    expect(freshConcepts(concepts, emptyState(), 4).map(c => c.id)).toEqual(['c013', 'c014', 'c015', 'c016']);
+  });
+  it('본 개념은 빠지고 다음 주차로 넘어간다', () => {
     const st = emptyState();
-    ['c007', 'c008', 'c009', 'c001'].forEach(id => (st.seen[id] = 1));
-    expect(freshConcepts(concepts, subjects, st).map(c => c.id)).toEqual(['c010', 'c002', 'c004']);
+    concepts.filter(c => c.week === 1).forEach(c => (st.seen[c.id] = 1));
+    expect(freshConcepts(concepts, st).map(c => c.week)).toEqual([2, 2, 3]);
+  });
+  it('주차가 늦어도 선수 개념보다 앞서지 않는다', () => {
+    const st = emptyState();
+    const seenOrder: string[] = [];
+    for (let i = 0; i < 20; i++) {
+      const f = freshConcepts(concepts, st);
+      if (!f.length) break;
+      f.forEach(c => { for (const p of c.prerequisites) expect(st.seen[p] || seenOrder.includes(p)).toBeTruthy(); seenOrder.push(c.id); st.seen[c.id] = 1; });
+    }
+    expect(seenOrder).toHaveLength(concepts.length);
+    const weeks = seenOrder.map(id => concepts.find(c => c.id === id)!.week);
+    expect(weeks).toEqual([...weeks].sort((a, b) => a - b));
+  });
+  it('남은 개념 수', () => {
+    const st = emptyState();
+    st.seen.c001 = 1;
+    expect(unseenCount(concepts, st)).toBe(concepts.length - 1);
   });
   it('개념 카드 다음에 그 개념의 OX가 온다', () => {
     const items = newConceptItems([concepts[0]]);
