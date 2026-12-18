@@ -1,0 +1,55 @@
+/* 디자인 톤은 시제품(prototype/index.html) 그대로 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#111,#eee);--soft:light-dark(#f1f1f1,#1c1c1c);--red:#e4002b;--ok:light-dark(#0a7d3b,#3fcf7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px;padding-top:max(20px,env(safe-area-inset-top))}
+h1,h2{margin:0;line-height:1.1;font-weight:900}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:0}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.note{font-size:13px;color:var(--mute)}
+.link{border:0;background:none;color:var(--mute);text-decoration:underline;min-height:auto;padding:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;border-top:6px solid var(--line);padding-top:14px}
+.big{font-family:Archivo,"Noto Sans KR",sans-serif;font-stretch:112%;font-weight:800;font-size:56px;line-height:1}
+.cta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:22px 0}
+.btn{border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:12px;font-weight:700;text-align:left}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn.wide{width:100%;text-align:center}
+.btn:disabled{opacity:.35;cursor:default}
+.btn small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.subj{border-top:2px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.bar{grid-column:1/-1;height:8px;background:var(--soft)}
+.bar i{display:block;height:100%;background:var(--ink)}
+.risk{color:var(--red);font-weight:700;font-size:13px}
+.pct{font-family:Archivo,sans-serif;font-weight:800;font-size:22px}
+
+.card{border:2px solid var(--line);padding:22px 18px;margin:18px 0;touch-action:pan-y;user-select:none}
+.tag{font-size:13px;color:var(--mute);margin-bottom:6px}
+.card h2{font-size:32px;margin-bottom:14px}
+.row{border-top:1px solid var(--soft);padding:10px 0}
+.row b{display:block;font-size:13px;color:var(--red)}
+.q{font-size:20px;font-weight:700;line-height:1.5;min-height:120px}
+.quote{border-left:4px solid var(--red);padding:4px 0 4px 12px;margin:12px 0}
+.ox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ox button{border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:30px;font-weight:900;min-height:72px}
+.ox .idk{font-size:14px;font-weight:700}
+.fb{padding:14px;margin-top:14px;border-left:6px solid var(--ok);background:var(--soft)}
+.fb.no{border-color:var(--red)}
+.prog{height:6px;background:var(--soft);margin-top:12px}.prog i{display:block;height:100%;background:var(--red)}
+.hint{text-align:center;margin-top:8px}
+.term{border:0;border-bottom:2px dotted var(--red);background:none;color:inherit;font:inherit;padding:0;min-height:auto;cursor:help}
+#pop{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:616px;margin:0 auto;background:var(--ink);color:var(--bg);padding:16px 18px;z-index:9;display:none}
+#pop b{color:var(--red)}
+.plan{background:var(--ink);color:var(--bg);padding:18px;margin-top:20px}
+.plan .note{color:inherit;opacity:.75}
+.wk{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:8px;border-top:1px solid var(--soft);padding:8px 0;font-size:14px}
+.wk.now{color:var(--red);font-weight:700}
+.cal{display:grid;grid-template-columns:2.6em repeat(7,minmax(0,1fr));gap:4px;font-size:13px}
+.ch{text-align:center;color:var(--mute)}
+.cw{color:var(--mute);align-self:center;font-size:12px}
+.cc{aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--soft);font-variant-numeric:tabular-nums}
+.cc.cd{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.cc.ct{border:2px solid var(--red);font-weight:700}
+.cc.cm{background:var(--soft);color:var(--mute)}

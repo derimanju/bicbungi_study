@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>빅분기 필기 개념카드</title>
+<meta name="claude:search" content="빅데이터분석기사 필기 대비 학습 시제품. 짧은 개념 카드를 먼저 읽고 바로 OX 문제로 확인하며, 틀린 문제는 1·3·7일 간격으로 다시 나온다. 어려운 용어는 눌러서 풀이를 보고, 10주 개념 완성 계획, 매일 학습 완료 캘린더와 연속 학습일, 배운 개념을 정의·비유·용어 뜻 고르기 등으로 계속 푸는 무한 연습, 과목별 정답률·과락 위험을 보여주는 모바일 퀴즈 앱, 플래시카드, 간격 반복 학습 도구. 공부한 시각과 푼 문제 수를 학습 세션별로 기록한다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#111,#eee);--soft:light-dark(#f1f1f1,#1c1c1c);--red:#e4002b;--ok:light-dark(#0a7d3b,#3fcf7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1,h2{margin:0;line-height:1.1;font-weight:900}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:0}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.note{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app">
+<header style="border-top:6px solid var(--line);padding-top:14px">
+<h1 style="font-size:34px">빅분기 필기<br>개념카드 <span style="color:var(--red)">+ OX</span></h1>
+<p class="note" style="margin:8px 0 0">먼저 배우고, 바로 확인하고, 틀린 건 다시 나옵니다.</p>
+</header>
+<p>불러오는 중…</p>
+</main>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;border-top:6px solid var(--line);padding-top:14px}
+.big{font-family:Archivo,"Noto Sans KR",sans-serif;font-stretch:112%;font-weight:800;font-size:56px;line-height:1}
+.cta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:22px 0}
+.btn{border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:12px;font-weight:700;text-align:left}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.subj{border-top:2px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.bar{grid-column:1/-1;height:8px;background:var(--soft)}
+.bar i{display:block;height:100%;background:var(--ink)}
+.risk{color:var(--red);font-weight:700;font-size:13px}
+.pct{font-family:Archivo,sans-serif;font-weight:800;font-size:22px}
+</style>
+
+<style>
+.card{border:2px solid var(--line);padding:22px 18px;margin:18px 0;touch-action:pan-y;user-select:none}
+.tag{font-size:13px;color:var(--mute);margin-bottom:6px}
+.card h2{font-size:32px;margin-bottom:14px}
+.row{border-top:1px solid var(--soft);padding:10px 0}
+.row b{display:block;font-size:13px;color:var(--red)}
+.q{font-size:20px;font-weight:700;line-height:1.5;min-height:120px}
+.ox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ox button{border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:30px;font-weight:900;min-height:72px}
+.ox .idk{font-size:14px;font-weight:700}
+.fb{padding:14px;margin-top:14px;border-left:6px solid var(--ok);background:var(--soft)}
+.fb.no{border-color:var(--red)}
+.prog{height:6px;background:var(--soft);margin-top:12px}.prog i{display:block;height:100%;background:var(--red)}
+.hint{text-align:center;margin-top:8px}
+.term{border:0;border-bottom:2px dotted var(--red);background:none;color:inherit;font:inherit;padding:0;min-height:auto;cursor:help}
+#pop{position:fixed;left:12px;right:12px;bottom:12px;max-width:616px;margin:0 auto;background:var(--ink);color:var(--bg);padding:16px 18px;z-index:9;display:none}
+#pop b{color:var(--red)}
+.plan{background:var(--ink);color:var(--bg);padding:18px;margin-top:20px}
+.plan .note{color:inherit;opacity:.75}
+.wk{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:8px;border-top:1px solid var(--soft);padding:8px 0;font-size:14px}
+.wk.now{color:var(--red);font-weight:700}
+.cal{display:grid;grid-template-columns:2.6em repeat(7,minmax(0,1fr));gap:4px;font-size:13px}
+.ch{text-align:center;color:var(--mute)}
+.cw{color:var(--mute);align-self:center;font-size:12px}
+.cc{aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--soft);font-variant-numeric:tabular-nums}
+.cc.cd{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.cc.ct{border:2px solid var(--red);font-weight:700}
+.cc.cm{background:var(--soft);color:var(--mute)}
+</style>
+<div id="pop" role="dialog" aria-live="polite"></div>
+
+<script>
+{
+const S=[
+ {n:'1과목 분석 기획',u:'빅데이터 기술 및 제도',w:35},
+ {n:'2과목 빅데이터 탐색',u:'기술통계 · 추론통계',w:30},
+ {n:'3과목 빅데이터 모델링',u:'분석기법',w:63},
+ {n:'4과목 결과 해석',u:'분석모형 평가',w:43}];
+const C=[
+ {s:0,t:'가명정보',d:'추가 정보 없이는 특정 개인을 알아볼 수 없게 처리한 정보.',x:'이름을 "A123"으로 바꾼 명단. 매핑표가 있으면 다시 누군지 알 수 있다.',p:'익명정보(완전히 식별 불가)와 구분. 가명정보는 통계작성·과학적 연구·공익적 기록보존 목적이면 동의 없이 처리 가능.',
+  q:[['가명정보는 추가 정보와 결합하면 다시 개인을 알아볼 수 있다.',1,'그래서 추가 정보는 분리해서 보관해야 한다. 아예 식별이 불가능한 것은 익명정보.'],
+     ['가명정보는 마케팅 등 어떤 목적이든 동의 없이 활용할 수 있다.',0,'동의 없이 가능한 목적은 통계작성, 과학적 연구, 공익적 기록보존 3가지뿐.']]},
+ {s:0,t:'하둡 (Hadoop)',d:'여러 대의 일반 서버를 묶어 대용량 데이터를 분산 저장·처리하는 오픈소스 프레임워크.',x:'큰 책 한 권을 여러 사람이 나눠 보관하고(HDFS), 나눠 읽어 합치는(MapReduce) 방식.',p:'HDFS = 분산 저장, MapReduce = 분산 처리, YARN = 자원 관리. 역할을 바꿔 묻는 문제가 자주 나옴.',
+  q:[['HDFS는 하둡의 분산 처리 엔진이다.',0,'HDFS는 분산 "저장" 파일시스템. 처리는 MapReduce가 맡는다.'],
+     ['하둡은 고가의 단일 서버가 아니라 여러 대의 일반 서버로 확장한다.',1,'저렴한 서버를 옆으로 늘리는(scale-out) 구조가 하둡의 핵심.']]},
+ {s:0,t:'전이학습',d:'이미 다른 데이터로 학습된 모델을 가져와 새 과제에 맞게 조금만 더 학습시키는 방법.',x:'고양이 사진으로 배운 모델을 가져와 호랑이 분류에 쓰는 것.',p:'데이터가 적을 때 유리하고 학습 시간이 줄어든다.',
+  q:[['전이학습은 데이터가 적은 새 과제에서 특히 유용하다.',1,'처음부터 배우지 않고 이미 배운 특징을 재사용하기 때문.'],
+     ['전이학습은 반드시 모델을 처음부터 다시 학습시킨다.',0,'기존 모델의 가중치를 재사용하는 것이 핵심이다.']]},
+ {s:1,t:'중심극한정리',d:'모집단 분포와 상관없이, 표본 크기가 충분히 크면 표본평균의 분포는 정규분포에 가까워진다.',x:'주사위 1개는 고른 분포지만, 30개씩 던져 평균을 내면 평균들은 종 모양으로 모인다.',p:'보통 n ≥ 30을 "충분히 크다"고 본다. 모집단이 정규분포일 필요는 없다.',
+  q:[['중심극한정리는 모집단이 정규분포일 때만 성립한다.',0,'모집단 분포와 관계없이 성립한다는 점이 핵심.'],
+     ['표본 크기가 클수록 표본평균의 분포는 정규분포에 가까워진다.',1,'일반적으로 n ≥ 30이면 정규분포로 근사한다.']]},
+ {s:1,t:'포아송분포',d:'일정한 시간·공간 안에서 어떤 사건이 몇 번 일어나는지를 나타내는 분포.',x:'1시간 동안 콜센터에 걸려오는 전화 수, 1페이지의 오타 수.',p:'평균 = 분산 = λ. "정해진 횟수 중 성공 횟수"는 이항분포라 헷갈리지 말 것.',
+  q:[['포아송분포는 평균과 분산이 같다.',1,'둘 다 λ(람다)로 같다.'],
+     ['동전을 10번 던져 앞면이 나온 횟수는 포아송분포를 따른다.',0,'시행 횟수가 정해진 성공 횟수는 이항분포.']]},
+ {s:1,t:'1종 오류 · 2종 오류',d:'1종 오류: 귀무가설이 맞는데 기각함. 2종 오류: 귀무가설이 틀렸는데 채택함.',x:'1종 = 무고한 사람을 유죄로(거짓 경보). 2종 = 범인을 무죄로(놓침).',p:'1종 오류 확률 = 유의수준 α. 2종 오류 확률 = β, 검정력 = 1 − β.',
+  q:[['유의수준 α는 1종 오류를 범할 최대 확률이다.',1,'α = 귀무가설이 참인데 기각할 확률의 상한.'],
+     ['검정력은 1종 오류 확률을 1에서 뺀 값이다.',0,'검정력 = 1 − β (2종 오류 확률).']]},
+ {s:2,t:'배깅 vs 부스팅',d:'배깅: 데이터를 여러 번 복원추출해 모델을 병렬로 만들고 투표. 부스팅: 앞 모델이 틀린 데이터에 가중치를 주며 순차적으로 학습.',x:'배깅 = 여러 명이 각자 풀고 다수결. 부스팅 = 앞사람 오답 노트를 보고 다음 사람이 보완.',p:'랜덤포레스트 = 배깅 계열. AdaBoost·GBM·XGBoost = 부스팅 계열.',
+  q:[['부스팅은 여러 모델을 서로 독립적으로 병렬 학습한다.',0,'병렬·독립은 배깅. 부스팅은 순차적으로 학습한다.'],
+     ['랜덤포레스트는 배깅을 기반으로 한 앙상블 기법이다.',1,'배깅 + 변수 무작위 선택을 더한 방식.']]},
+ {s:2,t:'라쏘 vs 릿지',d:'회귀계수가 너무 커지지 않게 벌점을 주는 규제 회귀. 라쏘 = L1, 릿지 = L2.',x:'라쏘는 필요 없는 변수를 아예 지우고, 릿지는 작게 줄이기만 한다.',p:'라쏘는 계수를 정확히 0으로 만들 수 있어 변수 선택 효과가 있다. 둘을 합친 것이 엘라스틱넷.',
+  q:[['라쏘(L1)는 일부 회귀계수를 정확히 0으로 만들 수 있다.',1,'그래서 변수 선택 효과가 있다.'],
+     ['릿지(L2)는 불필요한 변수를 제거하는 변수 선택 기능이 있다.',0,'릿지는 계수를 0에 가깝게 줄일 뿐 0으로 만들지 않는다.']]},
+ {s:2,t:'연관분석 지표',d:'지지도: A와 B가 함께 나온 비율. 신뢰도: A를 샀을 때 B도 산 비율. 향상도: 신뢰도 ÷ B의 지지도.',x:'"기저귀를 산 사람은 맥주도 산다"의 강도를 수치로 표현.',p:'향상도 = 1이면 서로 무관(독립), 1보다 크면 함께 사는 경향, 1보다 작으면 반대 경향.',
+  q:[['향상도가 1이면 두 품목은 서로 독립이다.',1,'A를 샀다는 사실이 B 구매 확률을 바꾸지 않는다는 뜻.'],
+     ['신뢰도는 전체 거래 중 A와 B가 함께 나온 비율이다.',0,'그건 지지도. 신뢰도는 A를 포함한 거래 중 B도 포함된 비율.']]},
+ {s:3,t:'정밀도 · 재현율 · F1',d:'정밀도 = TP / (TP + FP). 재현율(민감도) = TP / (TP + FN). F1 = 둘의 조화평균.',x:'정밀도: 스팸이라고 거른 메일 중 진짜 스팸 비율. 재현율: 진짜 스팸 중 걸러낸 비율.',p:'분모를 바꿔서 내는 문제가 가장 흔하다. FP가 들어가면 정밀도, FN이 들어가면 재현율.',
+  q:[['TP = 40, FP = 10이면 정밀도는 0.8이다.',1,'40 / (40 + 10) = 0.8'],
+     ['재현율은 TP / (TP + FP)로 계산한다.',0,'그건 정밀도. 재현율 = TP / (TP + FN).']]},
+ {s:3,t:'ROC 곡선 · AUC',d:'ROC는 기준값을 바꿔 가며 x축 = 1 − 특이도(FPR), y축 = 민감도(TPR)를 그린 곡선. AUC는 그 아래 면적.',x:'곡선이 왼쪽 위 모서리에 붙을수록 좋은 분류기.',p:'AUC 1 = 완벽, 0.5 = 무작위 찍기 수준. 특이도 = TN / (TN + FP).',
+  q:[['AUC가 0.5에 가까우면 무작위로 찍는 수준의 모델이다.',1,'대각선 아래 면적이 0.5.'],
+     ['ROC 곡선의 x축은 민감도이다.',0,'x축 = 1 − 특이도(FPR), y축 = 민감도(TPR).']]},
+ {s:3,t:'K-fold 교차검증',d:'데이터를 K개로 나누고, 매번 1개를 검증용·나머지를 학습용으로 K번 반복해 평균 성능을 구한다.',x:'5-fold면 5번 학습하고, 각 조각이 한 번씩 시험지가 된다.',p:'데이터를 한 번만 나누는 홀드아웃보다 성능 추정이 안정적이다.',
+  q:[['K-fold에서는 모든 데이터가 한 번씩 검증에 사용된다.',1,'K개 조각이 돌아가며 한 번씩 검증용이 된다.'],
+     ['K-fold는 같은 검증 데이터로 K번 반복 평가한다.',0,'매번 다른 조각을 검증용으로 쓴다.']]}
+];
+const G={
+ '익명정보':'어떤 방법으로도 개인을 다시 알아볼 수 없게 만든 정보. 개인정보보호법 적용 대상이 아니다.',
+ '매핑표':'바꾼 이름과 원래 이름을 짝지어 둔 표. 예: A123 = 홍길동.',
+ '프레임워크':'프로그램을 만들 때 뼈대처럼 쓰는 기본 틀.',
+ '오픈소스':'설계도(소스코드)가 공개되어 누구나 무료로 쓰고 고칠 수 있는 소프트웨어.',
+ '분산':'두 가지 뜻. ① 데이터·작업을 여러 컴퓨터에 나눠 맡김 ② 통계에서 값들이 평균에서 얼마나 퍼져 있는지.',
+ '모델':'데이터에서 규칙을 배워 예측하는 계산식 또는 프로그램.',
+ '가중치':'모델 안에서 각 입력이 결과에 얼마나 영향을 주는지 나타내는 숫자. 학습은 이 숫자를 조정하는 과정.',
+ '모집단':'알고 싶은 대상 전체. 예: 대한민국 성인 전체.',
+ '표본평균':'뽑은 표본들의 평균값.',
+ '표본':'모집단에서 일부만 뽑은 것. 예: 성인 1,000명.',
+ '정규분포':'평균을 중심으로 좌우 대칭인 종 모양 분포. 키, 시험 점수 등이 대표적.',
+ '이항분포':'성공/실패 두 결과만 있는 시도를 n번 했을 때 성공 횟수의 분포.',
+ '귀무가설':'"차이가 없다", "효과가 없다"는 기본 주장. 검정은 이것을 버릴지(기각) 판단하는 과정.',
+ '기각':'가설을 받아들이지 않고 버리는 것.',
+ '유의수준':'귀무가설이 맞는데도 잘못 기각할 위험을 어디까지 허용할지 정한 기준. 보통 5%(0.05).',
+ '검정력':'귀무가설이 틀렸을 때 제대로 기각해 내는 확률.',
+ '복원추출':'하나 뽑고 다시 넣은 뒤 또 뽑는 방식. 같은 데이터가 여러 번 뽑힐 수 있다.',
+ '앙상블':'여러 모델의 예측을 합쳐 더 정확한 결과를 내는 방법.',
+ '회귀계수':'회귀식에서 각 변수 앞에 곱해지는 숫자. 그 변수가 결과에 주는 영향의 크기.',
+ '회귀':'숫자 값(가격, 매출 등)을 예측하는 분석.',
+ '변수':'데이터의 각 항목(열). 예: 나이, 소득.',
+ '엘라스틱넷':'라쏘(L1)와 릿지(L2)를 섞은 규제 회귀.',
+ '독립':'한 사건이 일어나도 다른 사건의 확률이 변하지 않는 관계.',
+ '조화평균':'비율을 평균 낼 때 쓰는 평균. 두 값 중 작은 쪽에 더 끌려간다.',
+ '기준값':'확률이 몇 이상이면 "양성"으로 볼지 정하는 경계선. 예: 0.5.',
+ '특이도':'실제 음성 중 음성으로 맞힌 비율. TN / (TN + FP).',
+ '민감도':'실제 양성 중 양성으로 맞힌 비율. 재현율과 같은 말.',
+ '분류기':'데이터를 정해진 그룹(예: 스팸/정상)으로 나누는 모델.',
+ '홀드아웃':'데이터를 학습용과 검증용으로 딱 한 번만 나눠 평가하는 방법.',
+ 'FPR':'거짓 양성 비율 = 1 − 특이도. 실제 음성인데 양성이라고 잘못 말한 비율.',
+ 'TPR':'참 양성 비율 = 민감도 = 재현율.',
+ 'TP':'True Positive. 실제 양성을 양성으로 맞힘.',
+ 'FP':'False Positive. 실제 음성인데 양성이라고 틀림 (거짓 경보).',
+ 'FN':'False Negative. 실제 양성인데 음성이라고 틀림 (놓침).',
+ 'TN':'True Negative. 실제 음성을 음성으로 맞힘.'};
+const GR=new RegExp(Object.keys(G).sort((a,b)=>b.length-a.length).join('|'),'g');
+const lk=s=>esc(s).replace(GR,m=>`<button class="term" data-t="${m}">${m}</button>`);
+const PLAN=[
+ ['12-21','기초 용어 + 통계 기초','평균·분산·확률, 모집단·표본, 귀무가설 등 선수 개념'],
+ ['12-28','2과목 기술통계','확률분포(이항·포아송·정규), 표본추출, 중심극한정리'],
+ ['01-04','2과목 추론통계 · 탐색 기초','점추정, 1종/2종 오류, 상관계수, 박스플롯·이상치'],
+ ['01-11','3과목 분석기법 ①','회귀, 로지스틱 회귀, 의사결정나무, 라쏘·릿지'],
+ ['01-18','3과목 분석기법 ②','앙상블, SVM, 군집, 연관분석, 인공신경망(CNN·RNN)'],
+ ['01-25','3과목 고급 + 4과목 평가','시계열·비모수 검정, 혼동행렬, ROC, 교차검증'],
+ ['02-01','4과목 나머지','모형 개선(초매개변수), 시각화, 결과 활용'],
+ ['02-08','1과목 분석 기획','빅데이터 개요, 기술·제도, 개인정보, 분석 방법론, 수집·저장'],
+ ['02-15','2과목 변수 처리 + 약점','차원 축소, 불균형 데이터, 파생변수 + 과락 위험 과목'],
+ ['02-22','전 과목 총복습','과목별 정답률 70% 이상이면 개념 완성']].map((w,i)=>{const y=w[0]<'06'?'2027':'2026';return{n:i+1,s:new Date(y+'-'+w[0]+'T00:00:00'),t:w[1],d:w[2]}});
+function curWeek(){const now=new Date();let c=null;PLAN.forEach(w=>{if(now>=w.s)c=w});return c}
+C.forEach((c,i)=>{c.id='c'+i;c.q=c.q.map((a,j)=>({id:'c'+i+'q'+j,c:i,q:a[0],a:!!a[1],e:a[2]}))});
+const Q=C.flatMap(c=>c.q),QI=Object.fromEntries(Q.map(q=>[q.id,q]));
+const IV=[1,3,7,14];
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const KEY='bdq-v1';
+let st={p:{},seen:{},log:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.p)st=s}catch(e){}
+st.log=st.log||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let ses=null;
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const head=`<header class="top"><div><h1 style="font-size:30px">빅분기 필기<br>개념카드 <span style="color:var(--red)">+ OX</span></h1></div></header>`;
+
+function due(){const t=day();return Q.filter(q=>st.p[q.id]&&st.p[q.id].d<=t)}
+function weak(){return Q.filter(q=>st.p[q.id]&&st.p[q.id].b===0)}
+function fresh(){
+  const out=[];
+  [...S.keys()].sort((a,b)=>S[b].w-S[a].w).forEach(s=>{const c=C.find(c=>c.s===s&&!st.seen[c.id]);if(c)out.push(c)});
+  return out;
+}
+function stat(s){let r=0,w=0;Q.filter(q=>C[q.c].s===s).forEach(q=>{const p=st.p[q.id];if(p){r+=p.r;w+=p.w}});return{r,w,n:r+w,pct:r+w?Math.round(r*100/(r+w)):null}}
+
+function home(){
+  ses=null;evalToday();
+  const nf=fresh(),dq=due(),wk=weak();
+  const seen=Object.keys(st.seen).length;
+  app.innerHTML=head+`
+  <div style="display:flex;gap:24px;align-items:end;margin-top:18px">
+   <div><div class="big">${seen}<span style="font-size:24px;color:var(--mute)">/${C.length}</span></div><div class="note">배운 개념</div></div>
+   <div><div class="big" style="color:var(--red)">${dq.length}</div><div class="note">오늘 복습할 문제</div></div>
+  </div>
+  ${planHTML()}
+  ${calHTML()}
+  <div class="cta">
+   <button class="btn main" id="bNew" ${nf.length?'':'disabled'}>새 개념 배우기<small>${nf.length?`과목별 1개씩 · ${nf.length}개 개념`:'모든 개념을 봤어요'}</small></button>
+   <button class="btn" id="bRev" ${dq.length?'':'disabled'}>오늘 복습<small>${dq.length?dq.length+'문제':'예정된 복습 없음'}</small></button>
+   <button class="btn" id="bWeak" ${wk.length?'':'disabled'}>약점만 다시 풀기<small>${wk.length?`약점 ${wk.length}문제`:'아직 약점 문제가 없어요'}</small></button>
+   <button class="btn" id="bPrac" ${seen?'':'disabled'}>무한 연습<small>${seen?'배운 개념을 새로운 방식으로 · 10문제씩':'개념을 1개 이상 배우면 열려요'}</small></button>
+  </div>
+  <h2 style="font-size:20px;margin:28px 0 6px">과목별 정답률</h2>
+  <p class="note" style="margin:0 0 6px">과목마다 40점 미만이면 과락. 정답률 50% 미만이면 경고합니다.</p>
+  ${S.map((s,i)=>{const x=stat(i);return`<div class="subj">
+    <div><b>${s.n}</b><div class="note">빈출: ${s.u} (교재 추정 ${s.w}%)</div></div>
+    <div style="text-align:right"><div class="pct">${x.pct===null?'–':x.pct+'%'}</div>${x.n&&x.pct<50?'<div class="risk">과락 위험</div>':''}</div>
+    <div class="bar"><i style="width:${x.pct||0}%"></i></div></div>`}).join('')}
+  <p class="note" style="margin-top:24px">시제품: 과목당 개념 3개, OX 24문제가 들어 있어요. 진도는 이 기기의 브라우저에 저장되고, 공부한 시각은 알림 시간을 맞추기 위해 따로 기록돼요.
+   <button id="bReset" style="border:0;background:none;color:var(--mute);text-decoration:underline;min-height:auto;padding:0">진도 초기화</button></p>`;
+  document.getElementById('bNew').onclick=()=>start('new');
+  document.getElementById('bRev').onclick=()=>start('rev');
+  document.getElementById('bWeak').onclick=()=>start('weak');
+  document.getElementById('bPrac').onclick=()=>start('prac');
+  const rb=document.getElementById('bReset');let armed=0;
+  rb.onclick=()=>{if(!armed){armed=1;rb.textContent='한 번 더 누르면 초기화됩니다';return}st={p:{},seen:{},log:{}};save();home()};
+}
+
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function lg(d=day()){return st.log[d]||(st.log[d]={n:0,q:0,done:0})}
+function evalToday(){
+  const l=lg(),wd=new Date().getDay(),wk=wd>0&&wd<6;
+  const ok=due().length===0&&l.q>=GOAL&&(!wk||l.n>=3||fresh().length===0);
+  if(ok&&!l.done){l.done=1;save()}
+}
+function streak(){let n=0;const d=new Date();if(!st.log[fmt(d)]?.done)d.setDate(d.getDate()-1);while(st.log[fmt(d)]?.done){n++;d.setDate(d.getDate()-1)}return n}
+function calHTML(){
+  const t=day(),s0=new Date('2026-12-21T00:00:00');let rows='',past=0,hit=0;
+  PLAN.forEach((p,w)=>{let cells='';for(let i=0;i<7;i++){const d=new Date(s0);d.setDate(d.getDate()+w*7+i);const k=fmt(d),ok=st.log[k]?.done,isT=k===t,isP=k<t;
+    if(isP||isT){past++;if(ok)hit++}
+    const cls=ok?'cd':isT?'ct':isP?'cm':'';
+    cells+=`<div class="cc ${cls}" title="${d.getMonth()+1}/${d.getDate()}${ok?' 완료':''}">${d.getDate()===1?(d.getMonth()+1)+'/1':d.getDate()}</div>`}
+    rows+=`<div class="cw">${p.n}주</div>${cells}`});
+  const tl=lg(),wd=new Date().getDay(),wk=wd>0&&wd<6;
+  const todo=tl.done?'오늘 목표 완료!':`오늘 목표: 문제 ${Math.min(tl.q,GOAL)}/${GOAL}${wk?` · 새 개념 ${Math.min(tl.n,3)}/3`:''} · 남은 복습 ${due().length}`;
+  return`<section style="margin-top:22px">
+   <div style="display:flex;justify-content:space-between;align-items:end;gap:12px">
+    <h2 style="font-size:20px">학습 완료 캘린더</h2>
+    <div class="note" style="text-align:right">연속 <b style="color:var(--red);font-size:18px">${streak()}</b>일 · 달성 ${hit}/${past}일</div></div>
+   <div class="fb ${tl.done?'':'no'}" style="margin:10px 0">${todo}</div>
+   <div class="cal"><div></div>${['월','화','수','목','금','토','일'].map(x=>`<div class="ch">${x}</div>`).join('')}${rows}</div>
+   <p class="note" style="margin:8px 0 0">완료 기준 · 매일: 20문제 이상 풀기 + 오늘 복습 모두 풀기 · 평일은 새 개념 3개 추가 (복습이 없으면 무한 연습으로 채우기)</p></section>`;
+}
+function planHTML(){
+  const w=curWeek(),end=new Date('2027-02-28T00:00:00'),now=new Date();now.setHours(0,0,0,0);
+  const dd=Math.round((end-now)/864e5);
+  const top=w?`<div class="note">${w.n}주차 / 10주 · 개념 완성까지 D-${dd}</div><h2 style="font-size:24px;margin:6px 0">${w.t}</h2><div>${w.d}</div>`
+   :`<div class="note">12월 21일(월) 시작 · 개념 완성까지 D-${dd}</div><h2 style="font-size:24px;margin:6px 0">시작 전 워밍업</h2><div>지금 있는 카드로 앱 흐름에 익숙해지기</div>`;
+  return`<section class="plan">${top}
+   <div class="note" style="margin-top:10px">평일: 새 개념 3개 + 복습 · 주말: 복습만 · 하루 30분</div>
+   <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">10주 전체 계획 보기</summary>
+   ${PLAN.map(p=>`<div class="wk ${w&&w.n===p.n?'now':''}"><span>${p.n}주 ${p.s.getMonth()+1}/${p.s.getDate()}</span><span><b>${p.t}</b><br>${p.d}</span></div>`).join('')}
+   <div class="note" style="margin-top:8px">2027년 시험일은 아직 미공고. 2월 말 개념 완성을 목표로 잡은 계획입니다.</div></details></section>`;
+}
+
+function start(m){
+  let items=[];
+  if(m==='new')fresh().forEach(c=>{items.push({k:'c',c:+c.id.slice(1)});c.q.forEach(q=>items.push({k:'q',q:q.id}))});
+  else if(m==='prac')items=practice(10);
+  else (m==='rev'?due():weak()).sort(()=>Math.random()-.5).forEach(q=>items.push({k:'q',q:q.id}));
+  ses={m,items,i:0,ok:0,tot:0,ans:null};
+  rec('start',m);
+  step();
+}
+
+function bar(){return`<div class="prog"><i style="width:${Math.round(ses.i*100/ses.items.length)}%"></i></div>
+ <div style="display:flex;justify-content:space-between;margin-top:6px" class="note"><button id="bHome" style="border:0;background:none;color:var(--mute);padding:0;min-height:32px">← 홈</button><span>${ses.i+1} / ${ses.items.length}</span></div>`}
+
+function conceptHTML(c){return`<div class="tag">${S[c.s].n} · 개념 카드</div><h2>${esc(c.t)}</h2>
+  <div class="row"><b>한 줄 정의</b>${lk(c.d)}</div>
+  <div class="row"><b>쉽게 말하면</b>${lk(c.x)}</div>
+  <div class="row"><b>시험 포인트</b>${lk(c.p)}</div>
+  <p class="note" style="margin:10px 0 0">밑줄 친 용어를 누르면 쉬운 풀이가 나와요.</p>`}
+
+function step(){
+  if(ses.i>=ses.items.length)return done();
+  const it=ses.items[ses.i];
+  if(it.k==='c'){
+    const c=C[it.c];if(!st.seen[c.id]){st.seen[c.id]=1;lg().n++;rec('c',c.s)}save();
+    app.innerHTML=bar()+`<section class="card">${conceptHTML(c)}</section>
+     <button class="btn main" id="bGo" style="width:100%;text-align:center">이해했어요 · 바로 확인하기 →</button>`;
+    document.getElementById('bGo').onclick=()=>{ses.i++;step()};
+  }else if(it.k==='m'){
+    app.innerHTML=bar()+`<section class="card"><div class="tag">${it.c!==null?S[C[it.c].s].n+' · ':''}${it.lab}</div>
+      <div class="q" style="min-height:0">${esc(it.pr)}</div>${it.txt?`<div style="border-left:4px solid var(--red);padding:4px 0 4px 12px;margin:12px 0">${lk(it.txt)}</div>`:''}
+      <div id="mc" style="display:grid;gap:8px;margin-top:14px">${it.ch.map((x,i)=>`<button class="btn" data-i="${i}">${esc(x)}</button>`).join('')}</div><div id="fb"></div></section>`;
+    document.querySelectorAll('#mc button').forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+  }else{
+    const q=QI[it.q],c=C[q.c];
+    app.innerHTML=bar()+`<section class="card" id="qc"><div class="tag">${S[c.s].n} · ${esc(c.t)}</div>
+      <div class="q">${lk(q.q)}</div><div id="fb"></div></section>
+      <div class="ox" id="ox"><button data-v="1" aria-label="맞다">O</button><button data-v="0" aria-label="틀리다">X</button><button class="idk" data-v="idk">모르겠어요</button></div>
+      <p class="note hint">카드를 오른쪽으로 밀면 O, 왼쪽으로 밀면 X</p>`;
+    document.querySelectorAll('#ox button').forEach(b=>b.onclick=()=>answer(b.dataset.v));
+    swipe(document.getElementById('qc'));
+  }
+  const h=document.getElementById('bHome');if(h)h.onclick=home;
+}
+
+function swipe(el){
+  let x0=null;
+  el.addEventListener('pointerdown',e=>{x0=e.clientX});
+  el.addEventListener('pointerup',e=>{if(x0===null||ses.ans)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>70)answer(dx>0?'1':'0')});
+}
+
+function answer(v){
+  if(ses.ans)return;
+  const it=ses.items[ses.i],q=QI[it.q],c=C[q.c];
+  const idk=v==='idk',ok=!idk&&(v==='1')===q.a;
+  ses.ans=1;ses.tot++;if(ok)ses.ok++;
+  const p=st.p[q.id]||{b:0,d:day(),r:0,w:0};
+  if(ses.m==='prac'){ok?p.r++:p.w++}else if(ok){p.r++;p.b=Math.min(p.b+1,IV.length);p.d=day(IV[p.b-1]??1)}else{p.w++;p.b=0;p.d=day(1)}
+  lg().q++;st.p[q.id]=p;save();rec('q',c.s,ok);
+  const lab=ok?'정답!':idk?'괜찮아요, 지금 배우면 됩니다.':'아쉬워요.';
+  document.getElementById('fb').innerHTML=`<div class="fb ${ok?'':'no'}"><b>${lab}</b> 정답은 <b>${q.a?'O':'X'}</b><br>${lk(q.e)}
+   ${ses.m==='prac'?'':ok?`<div class="note" style="margin-top:6px">다음 복습: ${IV[p.b-1]??1}일 뒤</div>`:`<div class="note" style="margin-top:6px">내일 다시 나옵니다.</div>`}</div>
+   ${ok?'':`<details style="margin-top:12px" ${idk||ses.m!=='new'?'open':''}><summary style="cursor:pointer;font-weight:700">개념 다시 보기</summary>${conceptHTML(c)}</details>`}`;
+  document.getElementById('ox').outerHTML=`<button class="btn main" id="bNext" style="width:100%;text-align:center">다음 →</button>`;
+  document.getElementById('bNext').onclick=()=>{ses.ans=null;ses.i++;step()};
+  document.getElementById('bNext').focus();
+}
+
+const GOAL=20,GK=Object.keys(G);
+const pick=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
+function mc(right,pool){const ch=pick([right,...pick([...new Set(pool)].filter(x=>x!==right),3)],4);return{ch,a:ch.indexOf(right)}}
+function mask(s,t){t.split(/ vs | · | \(|\)/).map(x=>x.trim()).filter(x=>x.length>1).forEach(x=>{s=s.split(x).join('○○')});return s}
+function practice(n){
+  const cs=C.filter(c=>st.seen[c.id]),out=[];
+  const T=['ox','def','ana','pt','term'];
+  const used=new Set();let tries=0;
+  for(let i=0;i<n;i++){
+    const t=T[Math.floor(Math.random()*T.length)],c=cs[Math.floor(Math.random()*cs.length)];
+    if(used.has(t+c.id)&&tries++<60){i--;continue}used.add(t+c.id);
+    if(t==='ox'){out.push({k:'q',q:pick(c.q,1)[0].id});continue}
+    if(t==='term'){const ws=GK.filter(w=>cs.some(x=>(x.d+x.x+x.p).includes(w))),w=pick(ws.length?ws:GK,1)[0],m=mc(G[w],GK.map(k=>G[k]));
+      out.push({k:'m',lab:'용어 뜻 고르기',pr:`"${w}"의 뜻은?`,txt:'',ch:m.ch,a:m.a,e:w+': '+G[w],c:null});continue}
+    const s={def:['정의 보고 개념 고르기','이 설명에 해당하는 개념은?',c.d],ana:['비유 보고 개념 고르기','이 비유가 설명하는 개념은?',c.x],pt:['시험 포인트 보고 개념 고르기','이 시험 포인트는 어떤 개념에 대한 것일까?',c.p]}[t];
+    const m=mc(c.t,C.map(x=>x.t));
+    out.push({k:'m',lab:s[0],pr:s[1],txt:mask(s[2],c.t),ch:m.ch,a:m.a,e:'정답: '+c.t,c:C.indexOf(c)});
+  }
+  return out;
+}
+function choose(i){
+  if(ses.ans)return;
+  const it=ses.items[ses.i],ok=i===it.a;ses.ans=1;ses.tot++;if(ok)ses.ok++;lg().q++;rec('q',it.c!==null?C[it.c].s:null,ok);
+  if(!ok&&it.c!==null){const q=C[it.c].q[0],p=st.p[q.id]||{b:0,d:day(),r:0,w:0};p.b=0;p.d=day(1);st.p[q.id]=p}
+  save();
+  document.querySelectorAll('#mc button').forEach((b,j)=>{if(j===it.a)b.style.cssText='border:3px solid var(--ok)';else if(j===i)b.style.cssText='border-color:var(--red);opacity:.6'});
+  document.getElementById('fb').innerHTML=`<div class="fb ${ok?'':'no'}"><b>${ok?'정답!':'아쉬워요.'}</b> ${lk(it.e)}</div>${!ok&&it.c!==null?`<details open style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">개념 다시 보기</summary>${conceptHTML(C[it.c])}</details>`:''}`;
+  const nb=document.createElement('button');nb.className='btn main';nb.style.cssText='width:100%;text-align:center;margin-top:12px';nb.textContent='다음 →';app.appendChild(nb);
+  nb.onclick=()=>{ses.ans=null;ses.i++;step()};nb.focus();
+}
+
+function done(){
+  evalToday();
+  const r=ses.tot?Math.round(ses.ok*100/ses.tot):0;
+  app.innerHTML=head+`<section class="card" style="text-align:center">
+   <div class="note">이번 학습 결과</div><div class="big" style="font-size:72px;margin:8px 0">${r}%</div>
+   <p>${ses.tot}문제 중 ${ses.ok}문제 정답</p>
+   <p class="note">${ses.m==='prac'?'연습에서 틀린 개념은 내일 복습에 다시 나옵니다.':'틀린 문제는 내일, 맞힌 문제는 1 → 3 → 7 → 14일 간격으로 다시 나옵니다.'}</p>
+   <p class="note">오늘 푼 문제 ${lg().q} / ${GOAL}</p></section>
+   ${ses.m==='prac'?'<button class="btn main" id="bMore" style="width:100%;text-align:center;margin-bottom:10px">10문제 더 풀기</button>':''}
+   <button class="btn ${ses.m==='prac'?'':'main'}" id="bH" style="width:100%;text-align:center">홈으로</button>`;
+  document.getElementById('bH').onclick=home;
+  const bm=document.getElementById('bMore');if(bm)bm.onclick=()=>start('prac');
+}
+const pop=document.getElementById('pop');
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.term'))e.stopPropagation()},true);
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.term');
+  if(t){e.stopPropagation();pop.innerHTML=`<b>${esc(t.dataset.t)}</b><br>${esc(G[t.dataset.t])}<div style="font-size:13px;opacity:.7;margin-top:6px">아무 곳이나 누르면 닫혀요</div>`;pop.style.display='block';return}
+  pop.style.display='none';
+});
+const R={id:null,d:null,db:null,q:Promise.resolve(),t:null,dirty:0};
+const kst=ms=>new Date(ms+324e5).toISOString().replace(/\.\d+Z$/,'+09:00');
+function recNew(){
+  const now=Date.now(),k=kst(now);
+  R.id=k.slice(0,10)+'_'+k.slice(11,19).replace(/:/g,'')+'_'+Math.random().toString(36).slice(2,6);
+  R.d={openedAt:k,openedAtMs:now,date:k.slice(0,10),hour:+k.slice(11,13),weekday:['일','월','화','수','목','금','토'][new Date(now+324e5).getUTCDay()],
+   startedAt:null,startedAtMs:null,endedAt:null,endedAtMs:null,minutes:0,answered:0,correct:0,newConcepts:0,modes:[],bySubject:{},tz:'Asia/Seoul'};
+  R.dirty=1;
+}
+function rec(k,s,ok){
+  if(!R.d)return;const d=R.d,now=Date.now();
+  if(!d.startedAtMs){d.startedAtMs=now;d.startedAt=kst(now)}
+  if(k==='start'){if(!d.modes.includes(s))d.modes.push(s)}
+  else{
+    d.endedAtMs=now;d.endedAt=kst(now);d.minutes=Math.round((now-d.startedAtMs)/6e3)/10;
+    const n=s!=null&&S[s]?S[s].n.split(' ')[0]:'기타',b=d.bySubject[n]||(d.bySubject[n]={answered:0,correct:0,newConcepts:0});
+    if(k==='c'){d.newConcepts++;b.newConcepts++}else{d.answered++;b.answered++;if(ok){d.correct++;b.correct++}}
+  }
+  R.dirty=1;clearTimeout(R.t);R.t=setTimeout(flush,4000);
+}
+function flush(){
+  clearTimeout(R.t);if(!R.db||!R.dirty||!R.d)return R.q;R.dirty=0;
+  const id=R.id,data=JSON.parse(JSON.stringify(R.d));
+  R.q=R.q.then(()=>R.db.doc('study_sessions/'+id).set(data)).catch(()=>{if(R.id===id)R.dirty=1});
+  return R.q;
+}
+recNew();
+(async()=>{try{const db=await window.claude?.use?.('db');if(!db)return;R.db=db;flush()}catch(e){}})();
+addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){flush();return}
+  if(R.d&&Date.now()-(R.d.endedAtMs||R.d.openedAtMs)>18e5){flush();recNew();flush()}
+});
+addEventListener('pagehide',()=>flush());
+home();
+}
+</script>
+</body>
+</html>

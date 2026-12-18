@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { calendar, currentWeek, isDayComplete, streak } from '../src/lib/goal';
+import { plan } from '../src/lib/data';
+
+const MON = '2026-12-21', SAT = '2026-12-26';
+const L = (n: number, q: number) => ({ n, q, done: 0 as const });
+
+describe('오늘 목표 판정', () => {
+  it('평일: 복습 0 + 20문제 + 새 개념 3개면 완료', () => {
+    expect(isDayComplete({ log: L(3, 20), date: MON, dueCount: 0, freshCount: 5 })).toBe(true);
+  });
+  it('평일에 새 개념이 3개 미만이면 미완료', () => {
+    expect(isDayComplete({ log: L(2, 30), date: MON, dueCount: 0, freshCount: 5 })).toBe(false);
+  });
+  it('평일이라도 더 배울 개념이 없으면 새 개념 조건 면제', () => {
+    expect(isDayComplete({ log: L(0, 20), date: MON, dueCount: 0, freshCount: 0 })).toBe(true);
+  });
+  it('주말은 새 개념 조건 없음', () => {
+    expect(isDayComplete({ log: L(0, 20), date: SAT, dueCount: 0, freshCount: 5 })).toBe(true);
+  });
+  it('복습이 남아 있으면 미완료', () => {
+    expect(isDayComplete({ log: L(3, 40), date: MON, dueCount: 1, freshCount: 5 })).toBe(false);
+  });
+  it('문제 20개 미만이면 미완료 (앱만 열어도 완료 금지)', () => {
+    expect(isDayComplete({ log: L(3, 19), date: SAT, dueCount: 0, freshCount: 0 })).toBe(false);
+    expect(isDayComplete({ log: undefined, date: SAT, dueCount: 0, freshCount: 0 })).toBe(false);
+  });
+});
+
+describe('연속 학습일', () => {
+  const D = { n: 0, q: 20, done: 1 as const };
+  it('오늘 완료면 오늘부터 센다', () => {
+    expect(streak({ '2026-12-20': D, '2026-12-21': D, '2026-12-22': D }, '2026-12-22')).toBe(3);
+  });
+  it('오늘 미완료면 어제부터 센다', () => {
+    expect(streak({ '2026-12-20': D, '2026-12-21': D }, '2026-12-22')).toBe(2);
+  });
+  it('중간에 빠진 날이 있으면 끊긴다', () => {
+    expect(streak({ '2026-12-19': D, '2026-12-21': D }, '2026-12-21')).toBe(1);
+  });
+  it('기록 없으면 0', () => expect(streak({}, '2026-12-21')).toBe(0));
+});
+
+describe('캘린더 · 주차', () => {
+  it('10주 × 7일, 월요일 시작', () => {
+    const { rows } = calendar(plan[0].start, plan.length, {}, '2026-12-18');
+    expect(rows).toHaveLength(10);
+    expect(rows[0][0].date).toBe('2026-12-21');
+    expect(rows[9][6].date).toBe('2027-02-28');
+  });
+  it('완료/오늘/지난 미완료/미래 상태와 달성 수', () => {
+    const log = { '2026-12-21': { n: 3, q: 20, done: 1 as const } };
+    const { rows, past, hit } = calendar('2026-12-21', 1, log, '2026-12-23');
+    expect(rows[0].map(c => c.state)).toEqual(['done', 'missed', 'today', 'future', 'future', 'future', 'future']);
+    expect([hit, past]).toEqual([1, 3]);
+  });
+  it('현재 주차', () => {
+    expect(currentWeek(plan, '2026-12-18')).toBeNull();
+    expect(currentWeek(plan, '2026-12-21')?.week).toBe(1);
+    expect(currentWeek(plan, '2027-01-17')?.week).toBe(4);
+    expect(currentWeek(plan, '2027-03-10')?.week).toBe(10);
+  });
+});

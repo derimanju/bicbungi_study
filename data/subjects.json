@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "name": "1과목 분석 기획",
+    "topUnit": "빅데이터 기술 및 제도",
+    "topUnitWeightPct": 35
+  },
+  {
+    "id": 2,
+    "name": "2과목 빅데이터 탐색",
+    "topUnit": "기술통계 · 추론통계",
+    "topUnitWeightPct": 30
+  },
+  {
+    "id": 3,
+    "name": "3과목 빅데이터 모델링",
+    "topUnit": "분석기법",
+    "topUnitWeightPct": 63
+  },
+  {
+    "id": 4,
+    "name": "4과목 결과 해석",
+    "topUnit": "분석모형 평가",
+    "topUnitWeightPct": 43
+  }
+]

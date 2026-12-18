@@ -1,0 +1,302 @@
+[
+  {
+    "id": "c001",
+    "subject": 1,
+    "title": "가명정보",
+    "definition": "추가 정보 없이는 특정 개인을 알아볼 수 없게 처리한 정보.",
+    "easy": "이름을 \"A123\"으로 바꾼 명단. 매핑표가 있으면 다시 누군지 알 수 있다.",
+    "examPoint": "익명정보(완전히 식별 불가)와 구분. 가명정보는 통계작성·과학적 연구·공익적 기록보존 목적이면 동의 없이 처리 가능.",
+    "prerequisites": [],
+    "questions": [
+      {
+        "id": "c001-q1",
+        "type": "ox",
+        "statement": "가명정보는 추가 정보와 결합하면 다시 개인을 알아볼 수 있다.",
+        "answer": true,
+        "explanation": "그래서 추가 정보는 분리해서 보관해야 한다. 아예 식별이 불가능한 것은 익명정보."
+      },
+      {
+        "id": "c001-q2",
+        "type": "ox",
+        "statement": "가명정보는 마케팅 등 어떤 목적이든 동의 없이 활용할 수 있다.",
+        "answer": false,
+        "explanation": "동의 없이 가능한 목적은 통계작성, 과학적 연구, 공익적 기록보존 3가지뿐."
+      }
+    ]
+  },
+  {
+    "id": "c002",
+    "subject": 1,
+    "title": "하둡 (Hadoop)",
+    "definition": "여러 대의 일반 서버를 묶어 대용량 데이터를 분산 저장·처리하는 오픈소스 프레임워크.",
+    "easy": "큰 책 한 권을 여러 사람이 나눠 보관하고(HDFS), 나눠 읽어 합치는(MapReduce) 방식.",
+    "examPoint": "HDFS = 분산 저장, MapReduce = 분산 처리, YARN = 자원 관리. 역할을 바꿔 묻는 문제가 자주 나옴.",
+    "prerequisites": [],
+    "questions": [
+      {
+        "id": "c002-q1",
+        "type": "ox",
+        "statement": "HDFS는 하둡의 분산 처리 엔진이다.",
+        "answer": false,
+        "explanation": "HDFS는 분산 \"저장\" 파일시스템. 처리는 MapReduce가 맡는다."
+      },
+      {
+        "id": "c002-q2",
+        "type": "ox",
+        "statement": "하둡은 고가의 단일 서버가 아니라 여러 대의 일반 서버로 확장한다.",
+        "answer": true,
+        "explanation": "저렴한 서버를 옆으로 늘리는(scale-out) 구조가 하둡의 핵심."
+      }
+    ]
+  },
+  {
+    "id": "c003",
+    "subject": 1,
+    "title": "전이학습",
+    "definition": "이미 다른 데이터로 학습된 모델을 가져와 새 과제에 맞게 조금만 더 학습시키는 방법.",
+    "easy": "고양이 사진으로 배운 모델을 가져와 호랑이 분류에 쓰는 것.",
+    "examPoint": "데이터가 적을 때 유리하고 학습 시간이 줄어든다.",
+    "prerequisites": [],
+    "questions": [
+      {
+        "id": "c003-q1",
+        "type": "ox",
+        "statement": "전이학습은 데이터가 적은 새 과제에서 특히 유용하다.",
+        "answer": true,
+        "explanation": "처음부터 배우지 않고 이미 배운 특징을 재사용하기 때문."
+      },
+      {
+        "id": "c003-q2",
+        "type": "ox",
+        "statement": "전이학습은 반드시 모델을 처음부터 다시 학습시킨다.",
+        "answer": false,
+        "explanation": "기존 모델의 가중치를 재사용하는 것이 핵심이다."
+      }
+    ]
+  },
+  {
+    "id": "c004",
+    "subject": 2,
+    "title": "중심극한정리",
+    "definition": "모집단 분포와 상관없이, 표본 크기가 충분히 크면 표본평균의 분포는 정규분포에 가까워진다.",
+    "easy": "주사위 1개는 고른 분포지만, 30개씩 던져 평균을 내면 평균들은 종 모양으로 모인다.",
+    "examPoint": "보통 n ≥ 30을 \"충분히 크다\"고 본다. 모집단이 정규분포일 필요는 없다.",
+    "prerequisites": [],
+    "questions": [
+      {
+        "id": "c004-q1",
+        "type": "ox",
+        "statement": "중심극한정리는 모집단이 정규분포일 때만 성립한다.",
+        "answer": false,
+        "explanation": "모집단 분포와 관계없이 성립한다는 점이 핵심."
+      },
+      {
+        "id": "c004-q2",
+        "type": "ox",
+        "statement": "표본 크기가 클수록 표본평균의 분포는 정규분포에 가까워진다.",
+        "answer": true,
+        "explanation": "일반적으로 n ≥ 30이면 정규분포로 근사한다."
+      }
+    ]
+  },
+  {
+    "id": "c005",
+    "subject": 2,
+    "title": "포아송분포",
+    "definition": "일정한 시간·공간 안에서 어떤 사건이 몇 번 일어나는지를 나타내는 분포.",
+    "easy": "1시간 동안 콜센터에 걸려오는 전화 수, 1페이지의 오타 수.",
+    "examPoint": "평균 = 분산 = λ. \"정해진 횟수 중 성공 횟수\"는 이항분포라 헷갈리지 말 것.",
+    "prerequisites": [],
+    "questions": [
+      {
+        "id": "c005-q1",
+        "type": "ox",
+        "statement": "포아송분포는 평균과 분산이 같다.",
+        "answer": true,
+        "explanation": "둘 다 λ(람다)로 같다."
+      },
+      {
+        "id": "c005-q2",
+        "type": "ox",
+        "statement": "동전을 10번 던져 앞면이 나온 횟수는 포아송분포를 따른다.",
+        "answer": false,
+        "explanation": "시행 횟수가 정해진 성공 횟수는 이항분포."
+      }
+    ]
+  },
+  {
+    "id": "c006",
+    "subject": 2,
+    "title": "1종 오류 · 2종 오류",
+    "definition": "1종 오류: 귀무가설이 맞는데 기각함. 2종 오류: 귀무가설이 틀렸는데 채택함.",
+    "easy": "1종 = 무고한 사람을 유죄로(거짓 경보). 2종 = 범인을 무죄로(놓침).",
+    "examPoint": "1종 오류 확률 = 유의수준 α. 2종 오류 확률 = β, 검정력 = 1 − β.",
+    "prerequisites": [],
+    "questions": [
+      {
+        "id": "c006-q1",
+        "type": "ox",
+        "statement": "유의수준 α는 1종 오류를 범할 최대 확률이다.",
+        "answer": true,
+        "explanation": "α = 귀무가설이 참인데 기각할 확률의 상한."
+      },
+      {
+        "id": "c006-q2",
+        "type": "ox",
+        "statement": "검정력은 1종 오류 확률을 1에서 뺀 값이다.",
+        "answer": false,
+        "explanation": "검정력 = 1 − β (2종 오류 확률)."
+      }
+    ]
+  },
+  {
+    "id": "c007",
+    "subject": 3,
+    "title": "배깅 vs 부스팅",
+    "definition": "배깅: 데이터를 여러 번 복원추출해 모델을 병렬로 만들고 투표. 부스팅: 앞 모델이 틀린 데이터에 가중치를 주며 순차적으로 학습.",
+    "easy": "배깅 = 여러 명이 각자 풀고 다수결. 부스팅 = 앞사람 오답 노트를 보고 다음 사람이 보완.",
+    "examPoint": "랜덤포레스트 = 배깅 계열. AdaBoost·GBM·XGBoost = 부스팅 계열.",
+    "prerequisites": [],
+    "questions": [
+      {
+        "id": "c007-q1",
+        "type": "ox",
+        "statement": "부스팅은 여러 모델을 서로 독립적으로 병렬 학습한다.",
+        "answer": false,
+        "explanation": "병렬·독립은 배깅. 부스팅은 순차적으로 학습한다."
+      },
+      {
+        "id": "c007-q2",
+        "type": "ox",
+        "statement": "랜덤포레스트는 배깅을 기반으로 한 앙상블 기법이다.",
+        "answer": true,
+        "explanation": "배깅 + 변수 무작위 선택을 더한 방식."
+      }
+    ]
+  },
+  {
+    "id": "c008",
+    "subject": 3,
+    "title": "라쏘 vs 릿지",
+    "definition": "회귀계수가 너무 커지지 않게 벌점을 주는 규제 회귀. 라쏘 = L1, 릿지 = L2.",
+    "easy": "라쏘는 필요 없는 변수를 아예 지우고, 릿지는 작게 줄이기만 한다.",
+    "examPoint": "라쏘는 계수를 정확히 0으로 만들 수 있어 변수 선택 효과가 있다. 둘을 합친 것이 엘라스틱넷.",
+    "prerequisites": [],
+    "questions": [
+      {
+        "id": "c008-q1",
+        "type": "ox",
+        "statement": "라쏘(L1)는 일부 회귀계수를 정확히 0으로 만들 수 있다.",
+        "answer": true,
+        "explanation": "그래서 변수 선택 효과가 있다."
+      },
+      {
+        "id": "c008-q2",
+        "type": "ox",
+        "statement": "릿지(L2)는 불필요한 변수를 제거하는 변수 선택 기능이 있다.",
+        "answer": false,
+        "explanation": "릿지는 계수를 0에 가깝게 줄일 뿐 0으로 만들지 않는다."
+      }
+    ]
+  },
+  {
+    "id": "c009",
+    "subject": 3,
+    "title": "연관분석 지표",
+    "definition": "지지도: A와 B가 함께 나온 비율. 신뢰도: A를 샀을 때 B도 산 비율. 향상도: 신뢰도 ÷ B의 지지도.",
+    "easy": "\"기저귀를 산 사람은 맥주도 산다\"의 강도를 수치로 표현.",
+    "examPoint": "향상도 = 1이면 서로 무관(독립), 1보다 크면 함께 사는 경향, 1보다 작으면 반대 경향.",
+    "prerequisites": [],
+    "questions": [
+      {
+        "id": "c009-q1",
+        "type": "ox",
+        "statement": "향상도가 1이면 두 품목은 서로 독립이다.",
+        "answer": true,
+        "explanation": "A를 샀다는 사실이 B 구매 확률을 바꾸지 않는다는 뜻."
+      },
+      {
+        "id": "c009-q2",
+        "type": "ox",
+        "statement": "신뢰도는 전체 거래 중 A와 B가 함께 나온 비율이다.",
+        "answer": false,
+        "explanation": "그건 지지도. 신뢰도는 A를 포함한 거래 중 B도 포함된 비율."
+      }
+    ]
+  },
+  {
+    "id": "c010",
+    "subject": 4,
+    "title": "정밀도 · 재현율 · F1",
+    "definition": "정밀도 = TP / (TP + FP). 재현율(민감도) = TP / (TP + FN). F1 = 둘의 조화평균.",
+    "easy": "정밀도: 스팸이라고 거른 메일 중 진짜 스팸 비율. 재현율: 진짜 스팸 중 걸러낸 비율.",
+    "examPoint": "분모를 바꿔서 내는 문제가 가장 흔하다. FP가 들어가면 정밀도, FN이 들어가면 재현율.",
+    "prerequisites": [],
+    "questions": [
+      {
+        "id": "c010-q1",
+        "type": "ox",
+        "statement": "TP = 40, FP = 10이면 정밀도는 0.8이다.",
+        "answer": true,
+        "explanation": "40 / (40 + 10) = 0.8"
+      },
+      {
+        "id": "c010-q2",
+        "type": "ox",
+        "statement": "재현율은 TP / (TP + FP)로 계산한다.",
+        "answer": false,
+        "explanation": "그건 정밀도. 재현율 = TP / (TP + FN)."
+      }
+    ]
+  },
+  {
+    "id": "c011",
+    "subject": 4,
+    "title": "ROC 곡선 · AUC",
+    "definition": "ROC는 기준값을 바꿔 가며 x축 = 1 − 특이도(FPR), y축 = 민감도(TPR)를 그린 곡선. AUC는 그 아래 면적.",
+    "easy": "곡선이 왼쪽 위 모서리에 붙을수록 좋은 분류기.",
+    "examPoint": "AUC 1 = 완벽, 0.5 = 무작위 찍기 수준. 특이도 = TN / (TN + FP).",
+    "prerequisites": [],
+    "questions": [
+      {
+        "id": "c011-q1",
+        "type": "ox",
+        "statement": "AUC가 0.5에 가까우면 무작위로 찍는 수준의 모델이다.",
+        "answer": true,
+        "explanation": "대각선 아래 면적이 0.5."
+      },
+      {
+        "id": "c011-q2",
+        "type": "ox",
+        "statement": "ROC 곡선의 x축은 민감도이다.",
+        "answer": false,
+        "explanation": "x축 = 1 − 특이도(FPR), y축 = 민감도(TPR)."
+      }
+    ]
+  },
+  {
+    "id": "c012",
+    "subject": 4,
+    "title": "K-fold 교차검증",
+    "definition": "데이터를 K개로 나누고, 매번 1개를 검증용·나머지를 학습용으로 K번 반복해 평균 성능을 구한다.",
+    "easy": "5-fold면 5번 학습하고, 각 조각이 한 번씩 시험지가 된다.",
+    "examPoint": "데이터를 한 번만 나누는 홀드아웃보다 성능 추정이 안정적이다.",
+    "prerequisites": [],
+    "questions": [
+      {
+        "id": "c012-q1",
+        "type": "ox",
+        "statement": "K-fold에서는 모든 데이터가 한 번씩 검증에 사용된다.",
+        "answer": true,
+        "explanation": "K개 조각이 돌아가며 한 번씩 검증용이 된다."
+      },
+      {
+        "id": "c012-q2",
+        "type": "ox",
+        "statement": "K-fold는 같은 검증 데이터로 K번 반복 평가한다.",
+        "answer": false,
+        "explanation": "매번 다른 조각을 검증용으로 쓴다."
+      }
+    ]
+  }
+]

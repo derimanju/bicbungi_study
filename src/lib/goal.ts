@@ -1,0 +1,57 @@
+// 오늘 목표 · 연속일 · 캘린더 — docs/SPEC.md 2.6
+import { addDays, isWeekend } from './dates';
+import type { DayLog, PlanWeek } from './types';
+
+export const GOAL_Q = 20;
+export const GOAL_NEW = 3;
+
+export interface DayInput {
+  log: DayLog | undefined;
+  date: string;
+  dueCount: number;
+  freshCount: number; // 아직 안 본(더 배울) 개념 수
+}
+
+/** 완료 조건: 복습 0 AND 문제 ≥ 20 AND (주말 OR 새 개념 ≥ 3 OR 더 배울 개념 없음) */
+export function isDayComplete({ log, date, dueCount, freshCount }: DayInput): boolean {
+  const l = log ?? { n: 0, q: 0, done: 0 };
+  return dueCount === 0 && l.q >= GOAL_Q && (isWeekend(date) || l.n >= GOAL_NEW || freshCount === 0);
+}
+
+/** 오늘(미완료면 어제)부터 거꾸로 연속 완료일 수 */
+export function streak(log: Record<string, DayLog>, t: string): number {
+  let d = log[t]?.done ? t : addDays(t, -1);
+  let n = 0;
+  while (log[d]?.done) {
+    n++;
+    d = addDays(d, -1);
+  }
+  return n;
+}
+
+export type CellState = 'done' | 'today' | 'missed' | 'future';
+export interface CalCell { date: string; state: CellState }
+
+/** 계획 시작일부터 weeks×7일 캘린더 + 달성/경과 일수 */
+export function calendar(start: string, weeks: number, log: Record<string, DayLog>, t: string) {
+  const rows: CalCell[][] = [];
+  let past = 0, hit = 0;
+  for (let w = 0; w < weeks; w++) {
+    const row: CalCell[] = [];
+    for (let i = 0; i < 7; i++) {
+      const date = addDays(start, w * 7 + i);
+      const ok = !!log[date]?.done, isT = date === t, isP = date < t;
+      if (isP || isT) { past++; if (ok) hit++; }
+      row.push({ date, state: ok ? 'done' : isT ? 'today' : isP ? 'missed' : 'future' });
+    }
+    rows.push(row);
+  }
+  return { rows, past, hit };
+}
+
+/** 오늘이 속한 주차 (시작 전이면 null) */
+export function currentWeek(plan: PlanWeek[], t: string): PlanWeek | null {
+  let c: PlanWeek | null = null;
+  for (const w of plan) if (t >= w.start) c = w;
+  return c;
+}
