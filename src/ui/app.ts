@@ -73,7 +73,7 @@ function home() {
     <div style="text-align:right"><div class="pct">${x.pct === null ? '–' : x.pct + '%'}</div>${isFailRisk(x) ? '<div class="risk">과락 위험</div>' : ''}</div>
     <div class="bar"><i style="width:${x.pct || 0}%"></i></div></div>`;
   }).join('')}
-  <p class="note" style="margin-top:24px">개념 ${C.length}개, OX ${QIDS.length}문제가 들어 있어요. 진도와 공부한 시각은 이 기기의 브라우저에 저장돼요.
+  <p class="note" style="margin-top:24px">개념 ${C.length}개, OX ${QIDS.length}문제가 들어 있어요. 카드는 기본 용어 중심이라, 분류·단계 이름은 교재 기준으로 공부하세요. 진도와 공부한 시각은 이 기기의 브라우저에 저장돼요.
    <button id="bReset" class="link">진도 초기화</button></p>`;
   $('bNew')!.onclick = () => start('new');
   $('bRev')!.onclick = () => start('rev');
