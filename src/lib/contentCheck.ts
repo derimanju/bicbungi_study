@@ -2,10 +2,10 @@
 import type { Concept, GlossaryEntry } from './types';
 
 /** 전문 용어로 보이는 단어: 이런 꼬리말로 끝나는 한글 단어, 영문 약어 */
-const JARGON = /[가-힣]+(?:분포|척도|가설|사건|변수|오류|검정|추출|계수|편차|분산|함수|정리|분석|모형|집단|사분위수|추정)|\b[A-Z][A-Za-z]*[A-Z][A-Za-z0-9]*\b/g;
+const JARGON = /[가-힣]+(?:분포|척도|가설|사건|변수|오류|검정|추출|계수|편차|분산|함수|정리|분석|모형|집단|사분위수|추정)|\b[A-Z][A-Za-z]*[A-Z][A-Za-z0-9]*(?:-[A-Z][A-Za-z0-9]*)*\b/g;
 
 /** 설명 안에서 바로 풀어 준 약어 등, 따로 풀이가 없어도 되는 말 */
-export const ALLOW = new Set(['HDFS', 'MapReduce', 'YARN', 'AdaBoost', 'GBM', 'XGBoost', 'ROC', 'AUC', 'H0', 'H1']);
+export const ALLOW = new Set(['HDFS', 'MapReduce', 'YARN', 'AdaBoost', 'GBM', 'XGBoost', 'ROC', 'AUC', 'H0', 'H1', 'AB']); // AB = 혈액형
 
 const titleParts = (t: string) => t.split(/ vs | · | \(|\)/).map(x => x.trim()).filter(x => x.length > 1);
 

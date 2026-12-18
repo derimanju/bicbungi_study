@@ -22,7 +22,7 @@ describe('새 개념 고르기 (계획 순서)', () => {
   it('주차가 늦어도 선수 개념보다 앞서지 않는다', () => {
     const st = emptyState();
     const seenOrder: string[] = [];
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 200; i++) {
       const f = freshConcepts(concepts, st);
       if (!f.length) break;
       f.forEach(c => { for (const p of c.prerequisites) expect(st.seen[p] || seenOrder.includes(p)).toBeTruthy(); seenOrder.push(c.id); st.seen[c.id] = 1; });
