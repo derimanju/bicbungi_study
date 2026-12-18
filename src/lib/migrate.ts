@@ -4,10 +4,13 @@ import { emptyState, type Concept, type State } from './types';
 const OLD_Q = /^c(\d+)q(\d+)$/; // 새 id(c001-q1)와 겹치지 않음
 const OLD_C = /^c(0|[1-9]\d*)$/; // 앞자리 0 없음: c0~c11 (새 id c001과 구분)
 
+/** 시제품에 있던 개념 수. 새 카드는 처음부터 새 id만 쓰므로 변환 대상이 아니다. */
+export const PROTOTYPE_CONCEPTS = 12;
+
 /** 시제품 id → 새 id 변환 맵 (문제·개념 모두) */
 export function buildIdMap(concepts: Concept[]): Record<string, string> {
   const map: Record<string, string> = {};
-  concepts.forEach((c, i) => {
+  concepts.slice(0, PROTOTYPE_CONCEPTS).forEach((c, i) => {
     map['c' + i] = c.id;
     c.questions.forEach((q, j) => (map[`c${i}q${j}`] = q.id));
   });

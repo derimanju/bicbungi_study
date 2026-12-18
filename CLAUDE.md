@@ -14,8 +14,8 @@ claude.ai에서 단일 HTML 시제품으로 검증을 마쳤고, 이 저장소�
 | 경로 | 내용 |
 |---|---|
 | `prototype/index.html` | 현재 시제품 전체 (단일 파일, 브라우저로 바로 열림). **동작의 기준(reference)** |
-| `data/concepts.json` | 개념 카드 12개 + OX 24문제 |
-| `data/glossary.json` | 용어 풀이 35개 (설명 속 어려운 단어를 누르면 표시) |
+| `data/concepts.json` | 개념 카드 27개 + OX 54문제 (c001~c012 시제품, c013~c027 1주차) |
+| `data/glossary.json` | 용어 풀이 75개 (설명 속 어려운 단어를 누르면 표시) |
 | `data/subjects.json` | 4과목과 과목별 빈출 단원·교재 추정 출제 비중 |
 | `data/plan.json` | 10주 개념 완성 계획 (2026-12-21 ~ 2027-02-28) |
 | `docs/SPEC.md` | 기능 명세, 규칙, 데이터 모델 (시제품 그대로) |
@@ -29,7 +29,7 @@ claude.ai에서 단일 HTML 시제품으로 검증을 마쳤고, 이 저장소�
 | `src/ui/app.ts` | 화면 (시제품과 같은 마크업·동작) |
 | `tests/` | vitest 단위 테스트 — 규칙을 바꾸면 테스트부터 고친다 |
 
-명령: `npm run dev` / `npm test` / `npm run build` (tsc 검사 포함)
+명령: `npm run dev` / `npm test` / `npm run build` (tsc 검사 포함) / `npm run check:content` (용어 풀이 누락·OX 개수·선수 개념 검사. 카드 추가 후 반드시 실행)
 
 ## 첫 작업 (P0) — 완료
 1. 스택을 정하고 프로젝트를 만든다. 권장: Vite + TypeScript PWA (모바일 홈 화면 설치), 상태는 지금처럼 로컬 저장 우선.
