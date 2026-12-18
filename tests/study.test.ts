@@ -37,8 +37,14 @@ describe('새 개념 고르기 (계획 순서)', () => {
     expect(unseenCount(concepts, st)).toBe(concepts.length - 1);
   });
   it('개념 카드 다음에 그 개념의 OX가 온다', () => {
-    const items = newConceptItems([concepts[0]]);
-    expect(items).toEqual([{ k: 'c', id: 'c001' }, { k: 'q', id: 'c001-q1' }, { k: 'q', id: 'c001-q2' }]);
+    const items = newConceptItems([concepts[0]], seeded(1));
+    expect(items[0]).toEqual({ k: 'c', id: 'c001' });
+    expect(items.slice(1).map(i => ('id' in i ? i.id : '')).sort()).toEqual(['c001-q1', 'c001-q2']);
+  });
+  it('OX 순서가 매번 고정 패턴(O→X)이 아니다', () => {
+    const rng = seeded(7);
+    const firsts = new Set(Array.from({ length: 20 }, () => JSON.stringify(newConceptItems([concepts[0]], rng)[1])));
+    expect(firsts.size).toBe(2);
   });
 });
 

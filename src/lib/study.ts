@@ -38,8 +38,12 @@ export function freshConcepts(concepts: Concept[], st: State, n = NEW_PER_SESSIO
 /** 아직 안 본 개념 수 (선수 개념과 관계없이) — 오늘 목표 판정용 */
 export const unseenCount = (concepts: Concept[], st: State): number => concepts.filter(c => !st.seen[c.id]).length;
 
-export function newConceptItems(fresh: Concept[]): Item[] {
-  return fresh.flatMap(c => [{ k: 'c', id: c.id } as Item, ...c.questions.map(q => ({ k: 'q', id: q.id }) as Item)]);
+/** 개념 카드 → 그 개념의 OX. OX 순서는 매번 섞는다(파일은 대부분 O→X 순이라 패턴이 외워지지 않게) */
+export function newConceptItems(fresh: Concept[], rng: Rng = Math.random): Item[] {
+  return fresh.flatMap(c => [
+    { k: 'c', id: c.id } as Item,
+    ...shuffle(c.questions, rng).map(q => ({ k: 'q', id: q.id }) as Item),
+  ]);
 }
 
 export function shuffle<T>(a: T[], rng: Rng): T[] {
