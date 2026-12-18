@@ -17,7 +17,7 @@ describe('새 개념 고르기 (계획 순서)', () => {
   it('본 개념은 빠지고 다음 주차로 넘어간다', () => {
     const st = emptyState();
     concepts.filter(c => c.week === 1).forEach(c => (st.seen[c.id] = 1));
-    expect(freshConcepts(concepts, st).map(c => c.week)).toEqual([2, 2, 3]);
+    expect(freshConcepts(concepts, st).map(c => c.week)).toEqual([2, 2, 2]);
   });
   it('주차가 늦어도 선수 개념보다 앞서지 않는다', () => {
     const st = emptyState();

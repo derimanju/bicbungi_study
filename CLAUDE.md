@@ -14,8 +14,8 @@ claude.ai에서 단일 HTML 시제품으로 검증을 마쳤고, 이 저장소�
 | 경로 | 내용 |
 |---|---|
 | `prototype/index.html` | 현재 시제품 전체 (단일 파일, 브라우저로 바로 열림). **동작의 기준(reference)** |
-| `data/concepts.json` | 개념 카드 27개 + OX 54문제 (c001~c012 시제품, c013~c027 1주차) |
-| `data/glossary.json` | 용어 풀이 75개 (설명 속 어려운 단어를 누르면 표시) |
+| `data/concepts.json` | 개념 카드 42개 + OX 84문제 (c001~c012 시제품, c013~c027 1주차, c028~c042 2주차) |
+| `data/glossary.json` | 용어 풀이 98개 (설명 속 어려운 단어를 누르면 표시) |
 | `data/subjects.json` | 4과목과 과목별 빈출 단원·교재 추정 출제 비중 |
 | `data/plan.json` | 10주 개념 완성 계획 (2026-12-21 ~ 2027-02-28) |
 | `docs/SPEC.md` | 기능 명세, 규칙, 데이터 모델 (시제품 그대로) |
