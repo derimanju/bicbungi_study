@@ -29,8 +29,21 @@ export function streak(log: Record<string, DayLog>, t: string): number {
   return n;
 }
 
+/**
+ * 그날 목표 달성률 0~1 (캘린더 칸 채우기용).
+ * 완료한 날 = 1. 그 밖에는 평일: (문제 q/20 + 새 개념 n/3) ÷ 2, 주말: 문제 q/20.
+ * 완료 판정에는 "남은 복습 0"도 들어가므로, 완료 전에는 최대 0.95로 둔다.
+ */
+export function dayProgress(log: DayLog | undefined, date: string): number {
+  if (!log) return 0;
+  if (log.done) return 1;
+  const q = Math.min(log.q, GOAL_Q) / GOAL_Q;
+  const p = isWeekend(date) ? q : (q + Math.min(log.n, GOAL_NEW) / GOAL_NEW) / 2;
+  return Math.min(p, 0.95);
+}
+
 export type CellState = 'done' | 'today' | 'missed' | 'future';
-export interface CalCell { date: string; state: CellState }
+export interface CalCell { date: string; state: CellState; progress: number }
 
 /** 계획 시작일부터 weeks×7일 캘린더 + 달성/경과 일수 */
 export function calendar(start: string, weeks: number, log: Record<string, DayLog>, t: string) {
@@ -42,7 +55,7 @@ export function calendar(start: string, weeks: number, log: Record<string, DayLo
       const date = addDays(start, w * 7 + i);
       const ok = !!log[date]?.done, isT = date === t, isP = date < t;
       if (isP || isT) { past++; if (ok) hit++; }
-      row.push({ date, state: ok ? 'done' : isT ? 'today' : isP ? 'missed' : 'future' });
+      row.push({ date, state: ok ? 'done' : isT ? 'today' : isP ? 'missed' : 'future', progress: dayProgress(log[date], date) });
     }
     rows.push(row);
   }

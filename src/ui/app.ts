@@ -95,7 +95,9 @@ function calHTML() {
   const cls = { done: 'cd', today: 'ct', missed: 'cm', future: '' } as const;
   const body = rows.map((row, w) => `<div class="cw">${w + 1}주</div>` + row.map(c => {
     const [, m, d] = c.date.split('-').map(Number);
-    return `<div class="cc ${cls[c.state]}" title="${m}/${d}${c.state === 'done' ? ' 완료' : ''}">${d === 1 ? m + '/1' : d}</div>`;
+    const pct = Math.round(c.progress * 100);
+    const tip = c.state === 'done' ? ' 완료' : pct ? ` ${pct}%` : '';
+    return `<div class="cc ${cls[c.state]}" style="--p:${pct}%" title="${m}/${d}${tip}">${d === 1 ? m + '/1' : d}</div>`;
   }).join('')).join('');
   const tl = lg(t), wd = !isWeekend(t);
   const todo = tl.done ? '오늘 목표 완료!'
@@ -106,7 +108,7 @@ function calHTML() {
     <div class="note" style="text-align:right">연속 <b style="color:var(--red);font-size:18px">${streak(st.log, t)}</b>일 · 달성 ${hit}/${past}일</div></div>
    <div class="fb ${tl.done ? '' : 'no'}" style="margin:10px 0">${todo}</div>
    <div class="cal"><div></div>${['월', '화', '수', '목', '금', '토', '일'].map(x => `<div class="ch">${x}</div>`).join('')}${body}</div>
-   <p class="note" style="margin:8px 0 0">완료 기준 · 매일: 20문제 이상 풀기 + 오늘 복습 모두 풀기 · 평일은 새 개념 3개 추가 (복습이 없으면 무한 연습으로 채우기)</p></section>`;
+   <p class="note" style="margin:8px 0 0">칸이 아래에서부터 차오른 높이 = 그날 목표 달성률. 다 채우면 검정으로 꽉 찹니다.<br>완료 기준 · 매일: 20문제 이상 풀기 + 오늘 복습 모두 풀기 · 평일은 새 개념 3개 추가 (복습이 없으면 무한 연습으로 채우기)</p></section>`;
 }
 
 function planHTML() {

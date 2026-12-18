@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calendar, currentWeek, isDayComplete, streak } from '../src/lib/goal';
+import { calendar, currentWeek, dayProgress, isDayComplete, streak } from '../src/lib/goal';
 import { plan } from '../src/lib/data';
 
 const MON = '2026-12-21', SAT = '2026-12-26';
@@ -59,5 +59,27 @@ describe('캘린더 · 주차', () => {
     expect(currentWeek(plan, '2026-12-21')?.week).toBe(1);
     expect(currentWeek(plan, '2027-01-17')?.week).toBe(4);
     expect(currentWeek(plan, '2027-03-10')?.week).toBe(10);
+  });
+});
+
+describe('그날 목표 달성률 (캘린더 채우기)', () => {
+  it('기록 없으면 0, 완료면 1', () => {
+    expect(dayProgress(undefined, MON)).toBe(0);
+    expect(dayProgress({ n: 0, q: 0, done: 1 }, MON)).toBe(1);
+  });
+  it('평일: 문제와 새 개념을 반씩', () => {
+    expect(dayProgress(L(0, 10), MON)).toBe(0.25); // 문제 50% → 절반의 절반
+    expect(dayProgress(L(3, 0), MON)).toBe(0.5);
+    expect(dayProgress(L(1, 10), MON)).toBeCloseTo((0.5 + 1 / 3) / 2);
+  });
+  it('주말: 문제만', () => {
+    expect(dayProgress(L(0, 10), SAT)).toBe(0.5);
+  });
+  it('목표를 넘겨도 완료 전(복습 남음)이면 0.95까지', () => {
+    expect(dayProgress(L(5, 40), MON)).toBe(0.95);
+  });
+  it('캘린더 칸에 달성률이 들어간다', () => {
+    const { rows } = calendar('2026-12-21', 1, { '2026-12-22': L(0, 10) }, '2026-12-23');
+    expect(rows[0].map(c => c.progress)).toEqual([0, 0.25, 0, 0, 0, 0, 0]);
   });
 });
