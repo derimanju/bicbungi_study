@@ -42,15 +42,20 @@ describe('연속 학습일', () => {
 });
 
 describe('캘린더 · 주차', () => {
-  it('10주 × 7일, 월요일 시작', () => {
-    const { rows } = calendar(plan[0].start, plan.length, {}, '2026-12-18');
-    expect(rows).toHaveLength(10);
-    expect(rows[0][0].date).toBe('2026-12-21');
-    expect(rows[9][6].date).toBe('2027-02-28');
+  it('계획 시작(12/19 토) 주부터 2/28까지, 줄은 월요일 시작', () => {
+    const { rows } = calendar(plan[0].start, '2027-02-28', {}, '2026-12-18');
+    expect(rows).toHaveLength(11);
+    expect(rows[0][0].date).toBe('2026-12-14');
+    expect(rows[0].map(c => c.state)).toEqual(['off', 'off', 'off', 'off', 'off', 'future', 'future']);
+    expect(rows[10][6].date).toBe('2027-02-28');
+  });
+  it('시작 전 칸은 달성 집계에서 뺀다', () => {
+    const { past } = calendar('2026-12-19', '2027-02-28', {}, '2026-12-20');
+    expect(past).toBe(2);
   });
   it('완료/오늘/지난 미완료/미래 상태와 달성 수', () => {
     const log = { '2026-12-21': { n: 3, q: 20, done: 1 as const } };
-    const { rows, past, hit } = calendar('2026-12-21', 1, log, '2026-12-23');
+    const { rows, past, hit } = calendar('2026-12-21', '2026-12-27', log, '2026-12-23');
     expect(rows[0].map(c => c.state)).toEqual(['done', 'missed', 'today', 'future', 'future', 'future', 'future']);
     expect([hit, past]).toEqual([1, 3]);
   });
@@ -79,7 +84,7 @@ describe('그날 목표 달성률 (캘린더 채우기)', () => {
     expect(dayProgress(L(5, 40), MON)).toBe(0.95);
   });
   it('캘린더 칸에 달성률이 들어간다', () => {
-    const { rows } = calendar('2026-12-21', 1, { '2026-12-22': L(0, 10) }, '2026-12-23');
+    const { rows } = calendar('2026-12-21', '2026-12-27', { '2026-12-22': L(0, 10) }, '2026-12-23');
     expect(rows[0].map(c => c.progress)).toEqual([0, 0.25, 0, 0, 0, 0, 0]);
   });
 });

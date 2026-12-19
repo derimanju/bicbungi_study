@@ -53,4 +53,5 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
  background:linear-gradient(to top,var(--fill) var(--p,0%),var(--base) var(--p,0%))}
 .cc.cd{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .cc.ct{border:2px solid var(--red);font-weight:700}
+.cc.co{border-color:transparent;background:none}
 .cc.cm{--base:var(--soft);color:var(--mute)}

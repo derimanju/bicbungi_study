@@ -91,10 +91,12 @@ function home() {
 
 function calHTML() {
   const t = today();
-  const { rows, past, hit } = calendar(plan[0].start, plan.length, st.log, t);
-  const cls = { done: 'cd', today: 'ct', missed: 'cm', future: '' } as const;
-  const body = rows.map((row, w) => `<div class="cw">${w + 1}주</div>` + row.map(c => {
+  const { rows, past, hit } = calendar(plan[0].start, PLAN_END, st.log, t);
+  const cls = { done: 'cd', today: 'ct', missed: 'cm', future: '', off: 'co' } as const;
+  // 줄 이름: 그 줄 마지막 날(일요일)이 속한 계획 주차
+  const body = rows.map(row => `<div class="cw">${currentWeek(plan, row[6].date)?.week ?? ''}주</div>` + row.map(c => {
     const [, m, d] = c.date.split('-').map(Number);
+    if (c.state === 'off') return `<div class="cc co"></div>`;
     const pct = Math.round(c.progress * 100);
     const tip = c.state === 'done' ? ' 완료' : pct ? ` ${pct}%` : '';
     return `<div class="cc ${cls[c.state]}" style="--p:${pct}%" title="${m}/${d}${tip}">${d === 1 ? m + '/1' : d}</div>`;

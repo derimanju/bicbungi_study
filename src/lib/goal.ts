@@ -1,5 +1,5 @@
 // 오늘 목표 · 연속일 · 캘린더 — docs/SPEC.md 2.6
-import { addDays, isWeekend } from './dates';
+import { addDays, isWeekend, weekday } from './dates';
 import type { DayLog, PlanWeek } from './types';
 
 export const GOAL_Q = 20;
@@ -42,17 +42,23 @@ export function dayProgress(log: DayLog | undefined, date: string): number {
   return Math.min(p, 0.95);
 }
 
-export type CellState = 'done' | 'today' | 'missed' | 'future';
+export type CellState = 'done' | 'today' | 'missed' | 'future' | 'off';
 export interface CalCell { date: string; state: CellState; progress: number }
 
 /** 계획 시작일부터 weeks×7일 캘린더 + 달성/경과 일수 */
-export function calendar(start: string, weeks: number, log: Record<string, DayLog>, t: string) {
+/**
+ * 계획 기간(start ~ end) 캘린더. 줄은 월요일부터 시작한다.
+ * 계획 시작 전 칸(같은 주의 앞날)은 'off'로 비워 두고 달성 집계에서 뺀다.
+ */
+export function calendar(start: string, end: string, log: Record<string, DayLog>, t: string) {
   const rows: CalCell[][] = [];
   let past = 0, hit = 0;
-  for (let w = 0; w < weeks; w++) {
+  const first = addDays(start, -((weekday(start) + 6) % 7)); // 그 주 월요일
+  for (let mon = first; mon <= end; mon = addDays(mon, 7)) {
     const row: CalCell[] = [];
     for (let i = 0; i < 7; i++) {
-      const date = addDays(start, w * 7 + i);
+      const date = addDays(mon, i);
+      if (date < start || date > end) { row.push({ date, state: 'off', progress: 0 }); continue; }
       const ok = !!log[date]?.done, isT = date === t, isP = date < t;
       if (isP || isT) { past++; if (ok) hit++; }
       row.push({ date, state: ok ? 'done' : isT ? 'today' : isP ? 'missed' : 'future', progress: dayProgress(log[date], date) });
