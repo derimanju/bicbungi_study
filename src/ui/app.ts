@@ -3,6 +3,7 @@ import { concepts, glossary, plan, PLAN_END, subjects } from '../lib/data';
 import { diffDays, isWeekend, today } from '../lib/dates';
 import { calendar, currentWeek, GOAL_NEW, GOAL_Q, isDayComplete, streak } from '../lib/goal';
 import { esc, linkTerms, termRegex } from '../lib/glossary';
+import { toLines } from '../lib/layout';
 import { isIdle, newSession, recordEvent, type RecEvent, type StudySession } from '../lib/session';
 import { allQuestionIds, applyAnswer, dueIds, nextInterval, scheduleTomorrow, weakIds } from '../lib/srs';
 import { loadState, saveSession, saveState } from '../lib/storage';
@@ -142,11 +143,19 @@ function bar(s: Ses) {
  <div style="display:flex;justify-content:space-between;margin-top:6px" class="note"><button id="bHome" class="link" style="min-height:32px">← 홈</button><span>${s.i + 1} / ${s.items.length}</span></div>`;
 }
 
+/** 설명 한 칸: 문장·항목마다 한 줄, 줄 머리 용어는 굵게 (src/lib/layout.ts) */
+function sec(label: string, text: string, title: string) {
+  const ls = toLines(text, title).map(l =>
+    (l.term ? `<b class="tm">${lk(l.term)}</b>${/[:=]$/.test(l.term) ? ' ' : ''}` : '') + lk(l.body));
+  const body = ls.length > 1 ? `<ul class="pts">${ls.map(x => `<li>${x}</li>`).join('')}</ul>` : `<p class="pt">${ls[0] ?? ''}</p>`;
+  return `<div class="row"><b>${label}</b>${body}</div>`;
+}
+
 function conceptHTML(c: Concept) {
   return `<div class="tag">${esc(SUBJ[c.subject].name)} · 개념 카드</div><h2>${esc(c.title)}</h2>
-  <div class="row"><b>한 줄 정의</b>${lk(c.definition)}</div>
-  <div class="row"><b>쉽게 말하면</b>${lk(c.easy)}</div>
-  <div class="row"><b>시험 포인트</b>${lk(c.examPoint)}</div>
+  ${sec('한 줄 정의', c.definition, c.title)}
+  ${sec('쉽게 말하면', c.easy, c.title)}
+  ${sec('시험 포인트', c.examPoint, c.title)}
   <p class="note" style="margin:10px 0 0">밑줄 친 용어를 누르면 쉬운 풀이가 나와요.</p>`;
 }
 

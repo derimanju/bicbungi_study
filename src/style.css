@@ -29,7 +29,12 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .tag{font-size:13px;color:var(--mute);margin-bottom:6px}
 .card h2{font-size:32px;margin-bottom:14px}
 .row{border-top:1px solid var(--soft);padding:10px 0}
-.row b{display:block;font-size:13px;color:var(--red)}
+.row>b{display:block;font-size:13px;color:var(--red);margin-bottom:4px}
+.pt{margin:0}
+.pts{margin:0;padding:0;list-style:none}
+.pts li{position:relative;padding-left:14px;margin:6px 0}
+.pts li::before{content:'';position:absolute;left:2px;top:.62em;width:5px;height:5px;background:var(--red)}
+.tm{font-weight:700;color:var(--ink)}
 .q{font-size:20px;font-weight:700;line-height:1.5;min-height:120px}
 .quote{border-left:4px solid var(--red);padding:4px 0 4px 12px;margin:12px 0}
 .ox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
