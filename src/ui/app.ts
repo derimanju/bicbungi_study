@@ -7,7 +7,8 @@ import { toLines } from '../lib/layout';
 import { isIdle, newSession, recordEvent, type RecEvent, type StudySession } from '../lib/session';
 import { allQuestionIds, applyAnswer, dueIds, nextInterval, scheduleTomorrow, weakIds } from '../lib/srs';
 import { loadState, saveSession, saveState, SESSIONS_KEY } from '../lib/storage';
-import { syncSessions } from '../lib/cloud';
+import { hasRuntime, loadProgress, saveProgress, syncSessions } from '../lib/cloud';
+import { mergeState, sameState } from '../lib/merge';
 import { freshConcepts, unseenCount, isFailRisk, newConceptItems, practiceItems, shuffle, subjectStat, type Item } from '../lib/study';
 import { emptyState, type Concept, type DayLog, type OxQuestion, type State } from '../lib/types';
 
@@ -29,7 +30,12 @@ let st: State = loadState(C);
 let ses: Ses | null = null;
 let app: HTMLElement;
 
-const save = () => saveState(st);
+// 클라우드 진도: 웹페이지에서는 저장된 진도를 먼저 받아 합친 뒤에 공부를 시작한다
+let cloud: 'wait' | 'on' | 'off' = hasRuntime() ? 'wait' : 'off';
+const save = () => {
+  saveState(st);
+  if (cloud === 'on') saveProgress(st);
+};
 const due = () => dueIds(st, QIDS, today());
 const weak = () => weakIds(st, QIDS);
 const fresh = () => freshConcepts(C, st);
@@ -60,11 +66,12 @@ function home() {
   </div>
   ${planHTML()}
   ${calHTML()}
+  ${cloud === 'wait' ? '<p class="note" id="cloudNote" style="margin:22px 0 0">저장된 진도를 불러오는 중…</p>' : ''}
   <div class="cta">
-   <button class="btn main" id="bNew" ${nf.length ? '' : 'disabled'}>새 개념 배우기<small>${nf.length ? `${nf[0].week}주차 계획 순서대로 · ${nf.length}개 개념` : '모든 개념을 봤어요'}</small></button>
-   <button class="btn" id="bRev" ${dq.length ? '' : 'disabled'}>오늘 복습<small>${dq.length ? dq.length + '문제' : '예정된 복습 없음'}</small></button>
-   <button class="btn" id="bWeak" ${wk.length ? '' : 'disabled'}>약점만 다시 풀기<small>${wk.length ? `약점 ${wk.length}문제` : '아직 약점 문제가 없어요'}</small></button>
-   <button class="btn" id="bPrac" ${seen ? '' : 'disabled'}>무한 연습<small>${seen ? '배운 개념을 새로운 방식으로 · 10문제씩' : '개념을 1개 이상 배우면 열려요'}</small></button>
+   <button class="btn main" id="bNew" ${nf.length && cloud !== 'wait' ? '' : 'disabled'}>새 개념 배우기<small>${nf.length ? `${nf[0].week}주차 계획 순서대로 · ${nf.length}개 개념` : '모든 개념을 봤어요'}</small></button>
+   <button class="btn" id="bRev" ${dq.length && cloud !== 'wait' ? '' : 'disabled'}>오늘 복습<small>${dq.length ? dq.length + '문제' : '예정된 복습 없음'}</small></button>
+   <button class="btn" id="bWeak" ${wk.length && cloud !== 'wait' ? '' : 'disabled'}>약점만 다시 풀기<small>${wk.length ? `약점 ${wk.length}문제` : '아직 약점 문제가 없어요'}</small></button>
+   <button class="btn" id="bPrac" ${seen && cloud !== 'wait' ? '' : 'disabled'}>무한 연습<small>${seen ? '배운 개념을 새로운 방식으로 · 10문제씩' : '개념을 1개 이상 배우면 열려요'}</small></button>
   </div>
   <h2 style="font-size:20px;margin:28px 0 6px">과목별 정답률</h2>
   <p class="note" style="margin:0 0 6px">과목마다 40점 미만이면 과락. 정답률 50% 미만이면 경고합니다.</p>
@@ -75,7 +82,7 @@ function home() {
     <div style="text-align:right"><div class="pct">${x.pct === null ? '–' : x.pct + '%'}</div>${isFailRisk(x) ? '<div class="risk">과락 위험</div>' : ''}</div>
     <div class="bar"><i style="width:${x.pct || 0}%"></i></div></div>`;
   }).join('')}
-  <p class="note" style="margin-top:24px">개념 ${C.length}개, OX ${QIDS.length}문제가 들어 있어요. 카드는 기본 용어 중심이라, 분류·단계 이름은 교재 기준으로 공부하세요. 진도와 공부한 시각은 이 기기의 브라우저에 저장돼요.
+  <p class="note" style="margin-top:24px">개념 ${C.length}개, OX ${QIDS.length}문제가 들어 있어요. 카드는 기본 용어 중심이라, 분류·단계 이름은 교재 기준으로 공부하세요. 진도와 공부한 시각은 이 기기에 저장되고, claude.ai 웹페이지에서는 내 계정에도 저장돼요(나만 볼 수 있음).
    <button id="bReset" class="link">진도 초기화</button></p>`;
   $('bNew')!.onclick = () => start('new');
   $('bRev')!.onclick = () => start('rev');
@@ -86,7 +93,8 @@ function home() {
   rb.onclick = () => {
     if (!armed) { armed = true; rb.textContent = '한 번 더 누르면 초기화됩니다'; return; }
     st = emptyState();
-    save();
+    saveState(st);
+    if (cloud === 'on') saveProgress(st, true);
     home();
   };
 }
@@ -325,9 +333,23 @@ function setupSessionRecording() {
   addEventListener('pagehide', flush);
 }
 
+async function setupCloudProgress() {
+  if (cloud !== 'wait') return;
+  const timeout = new Promise<null>(r => setTimeout(() => r(null), 8000));
+  const remote = await Promise.race([loadProgress(), timeout]);
+  if (remote === null) { cloud = 'off'; if (!ses) home(); return; } // 못 읽음 → 이 기기 진도로만
+  const merged = remote === 'none' ? st : mergeState(st, remote);
+  st = merged;
+  saveState(st);
+  cloud = 'on';
+  if (remote === 'none' || !sameState(merged, remote)) saveProgress(st, true);
+  if (!ses) home();
+}
+
 export function mount(root: HTMLElement) {
   app = root;
   setupGlossaryPopup();
   setupSessionRecording();
   home();
+  void setupCloudProgress();
 }

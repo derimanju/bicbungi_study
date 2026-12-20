@@ -1,7 +1,9 @@
 // 학습 세션을 아티팩트 데이터베이스(db)에도 저장한다 — docs/SPEC.md 3.
-// 경로: sessions/<세션 id>  (규칙: 읽기·쓰기 모두 owner만. 공개 페이지 방문자는 못 읽고 못 씀)
+// 경로: sessions/<세션 id>, 진도는 progress/main  (규칙: 읽기·쓰기 모두 owner만. 공개 페이지 방문자는 못 읽고 못 씀)
 // db를 쓸 수 없는 곳(로컬 실행, 로그아웃, 소유자 아님)에서는 조용히 건너뛰고 localStorage 기록만 남는다.
+import { normalize } from './migrate';
 import type { StudySession } from './session';
+import type { State } from './types';
 
 export const COLLECTION = 'sessions';
 export const SYNCED_KEY = 'bdq-sessions-synced-v1';
@@ -14,9 +16,13 @@ export function pendingIds(all: Record<string, StudySession>, synced: Record<str
   return Object.keys(all).sort().filter(id => synced[id] !== stamp(all[id]));
 }
 
-interface DocRef { set(data: unknown): Promise<unknown> }
+interface Snap { exists: boolean; data(): unknown }
+interface DocRef { set(data: unknown): Promise<unknown>; get(): Promise<Snap> }
 interface Db { doc(path: string): DocRef }
 interface ClaudeRuntime { use(name: string): Promise<unknown> }
+
+/** claude.ai 웹페이지(아티팩트)에서 열렸는가 — 이때만 클라우드 진도를 기다린다 */
+export const hasRuntime = (): boolean => !!(globalThis as { claude?: ClaudeRuntime }).claude?.use;
 
 let dbP: Promise<Db | null> | null = null;
 function getDb(): Promise<Db | null> {
@@ -51,4 +57,41 @@ export async function syncSessions(sessionsKey: string): Promise<void> {
       }
     } while (again);
   } finally { busy = false; }
+}
+
+// ── 진도 (progress/main) ─────────────────────────────
+export const PROGRESS_DOC = 'progress/main';
+
+/** 클라우드 진도 읽기. db를 못 쓰면 null, 아직 없으면 빈 진도가 아닌 'none' */
+export async function loadProgress(): Promise<State | 'none' | null> {
+  const db = await getDb();
+  if (!db) return null;
+  try {
+    const snap = await db.doc(PROGRESS_DOC).get();
+    if (!snap.exists) return 'none';
+    const d = snap.data() as { state?: unknown } | null;
+    return normalize(JSON.parse(JSON.stringify(d?.state ?? null))); // 읽은 값은 얼어 있어 복사해 쓴다
+  } catch { return null; }
+}
+
+let pTimer: ReturnType<typeof setTimeout> | undefined, pBusy = false, pNext: State | null = null;
+/** 진도 올리기 (1.5초 모아서, 동시에 한 번만). 클라우드 진도를 먼저 읽어 합친 뒤에만 부른다 */
+export function saveProgress(st: State, now = false): void {
+  pNext = JSON.parse(JSON.stringify(st)) as State;
+  clearTimeout(pTimer);
+  pTimer = setTimeout(() => void flushProgress(), now ? 0 : 1500);
+}
+async function flushProgress(): Promise<void> {
+  if (pBusy || !pNext) return;
+  pBusy = true;
+  const st = pNext;
+  pNext = null;
+  try {
+    const db = await getDb();
+    if (db) await db.doc(PROGRESS_DOC).set({ state: st, savedAt: new Date().toISOString() });
+  } catch { pNext ??= st; } // 실패하면 다음 저장 때 다시
+  finally {
+    pBusy = false;
+    if (pNext) saveProgress(pNext);
+  }
 }
