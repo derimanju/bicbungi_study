@@ -6,7 +6,8 @@ import { esc, linkTerms, termRegex } from '../lib/glossary';
 import { toLines } from '../lib/layout';
 import { isIdle, newSession, recordEvent, type RecEvent, type StudySession } from '../lib/session';
 import { allQuestionIds, applyAnswer, dueIds, nextInterval, scheduleTomorrow, weakIds } from '../lib/srs';
-import { loadState, saveSession, saveState } from '../lib/storage';
+import { loadState, saveSession, saveState, SESSIONS_KEY } from '../lib/storage';
+import { syncSessions } from '../lib/cloud';
 import { freshConcepts, unseenCount, isFailRisk, newConceptItems, practiceItems, shuffle, subjectStat, type Item } from '../lib/study';
 import { emptyState, type Concept, type DayLog, type OxQuestion, type State } from '../lib/types';
 
@@ -309,6 +310,7 @@ function flush() {
   if (!R.dirty) return;
   R.dirty = false;
   saveSession(R.id, R.d);
+  void syncSessions(SESSIONS_KEY);
 }
 function setupSessionRecording() {
   flush();

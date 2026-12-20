@@ -67,7 +67,11 @@
 
 ## 3. 학습 세션 기록 (알림 시간 추천용)
 앱을 열 때마다 세션 1개를 만들고, 공부 활동이 생길 때마다 갱신해 저장한다.
-- 저장 위치(시제품): claude.ai 아티팩트 DB 컬렉션 `study_sessions/{id}` (없으면 기록 생략)
+- 저장 위치
+  - 기기 안: localStorage `bdq-sessions-v1` (최근 500개)
+  - claude.ai 웹페이지(아티팩트)에서 열면 아티팩트 DB 컬렉션 `sessions/{id}`에도 올린다 (`src/lib/cloud.ts`). 규칙: 읽기·쓰기 모두 owner만 → 공개 링크 방문자는 못 읽고 못 쓴다
+  - 올린 표시는 localStorage `bdq-sessions-synced-v1`. 못 올린 것(오프라인 등)은 다음 저장 때 다시 올린다
+  - (시제품은 `study_sessions/{id}`였음)
 - id: `YYYY-MM-DD_HHMMSS_랜덤4자` (KST)
 - 필드: `openedAt, openedAtMs, date, hour, weekday, startedAt(Ms), endedAt(Ms), minutes, answered, correct, newConcepts, modes[], bySubject{과목: {answered, correct, newConcepts}}, tz='Asia/Seoul'`
 - 저장 시점: 마지막 활동 4초 후, 화면 숨김(visibilitychange), 페이지 닫힘(pagehide)
