@@ -5,6 +5,9 @@ import type { DayLog, PlanWeek } from './types';
 export const GOAL_Q = 20;
 export const GOAL_NEW = 3;
 
+/** 오늘 더 배울 수 있는 새 개념 수. 하루 GOAL_NEW개까지만 (다 배우면 내일 이어서, 문제는 계속 풀 수 있음) */
+export const newLeftToday = (log: DayLog | undefined): number => Math.max(0, GOAL_NEW - (log?.n ?? 0));
+
 export interface DayInput {
   log: DayLog | undefined;
   date: string;

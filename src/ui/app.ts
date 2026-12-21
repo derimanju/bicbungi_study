@@ -1,7 +1,7 @@
 // 화면 — prototype/index.html과 같은 동작. 규칙은 src/lib의 순수 함수에 있다.
 import { concepts, glossary, plan, PLAN_END, subjects } from '../lib/data';
 import { diffDays, isWeekend, today } from '../lib/dates';
-import { calendar, currentWeek, GOAL_NEW, GOAL_Q, isDayComplete, streak } from '../lib/goal';
+import { calendar, currentWeek, GOAL_NEW, GOAL_Q, isDayComplete, newLeftToday, streak } from '../lib/goal';
 import { esc, linkTerms, termRegex } from '../lib/glossary';
 import { toLines } from '../lib/layout';
 import { isIdle, newSession, recordEvent, type RecEvent, type StudySession } from '../lib/session';
@@ -38,7 +38,8 @@ const save = () => {
 };
 const due = () => dueIds(st, QIDS, today());
 const weak = () => weakIds(st, QIDS);
-const fresh = () => freshConcepts(C, st);
+const fresh = () => freshConcepts(C, st, newLeftToday(st.log[today()]));
+const anyUnseen = () => freshConcepts(C, st, 1).length > 0;
 const lg = (d = today()): DayLog => st.log[d] ?? (st.log[d] = { n: 0, q: 0, done: 0 });
 const subjShort = (id: number | undefined) => (id != null && SUBJ[id] ? SUBJ[id].name.split(' ')[0] : '기타');
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
@@ -68,7 +69,7 @@ function home() {
   ${calHTML()}
   ${cloud === 'wait' ? '<p class="note" id="cloudNote" style="margin:22px 0 0">저장된 진도를 불러오는 중…</p>' : ''}
   <div class="cta">
-   <button class="btn main" id="bNew" ${nf.length && cloud !== 'wait' ? '' : 'disabled'}>새 개념 배우기<small>${nf.length ? `${nf[0].week}주차 계획 순서대로 · ${nf.length}개 개념` : '모든 개념을 봤어요'}</small></button>
+   <button class="btn main" id="bNew" ${nf.length && cloud !== 'wait' ? '' : 'disabled'}>새 개념 배우기<small>${nf.length ? `${nf[0].week}주차 계획 순서대로 · ${nf.length}개 개념` : anyUnseen() ? `오늘 새 개념 ${GOAL_NEW}개 완료 · 내일 이어서 (문제는 계속 풀 수 있어요)` : '모든 개념을 봤어요'}</small></button>
    <button class="btn" id="bRev" ${dq.length && cloud !== 'wait' ? '' : 'disabled'}>오늘 복습<small>${dq.length ? dq.length + '문제' : '예정된 복습 없음'}</small></button>
    <button class="btn" id="bWeak" ${wk.length && cloud !== 'wait' ? '' : 'disabled'}>약점만 다시 풀기<small>${wk.length ? `약점 ${wk.length}문제` : '아직 약점 문제가 없어요'}</small></button>
    <button class="btn" id="bPrac" ${seen && cloud !== 'wait' ? '' : 'disabled'}>무한 연습<small>${seen ? '배운 개념을 새로운 방식으로 · 10문제씩' : '개념을 1개 이상 배우면 열려요'}</small></button>

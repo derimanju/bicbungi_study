@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calendar, currentWeek, dayProgress, isDayComplete, streak } from '../src/lib/goal';
+import { calendar, currentWeek, dayProgress, isDayComplete, newLeftToday, streak } from '../src/lib/goal';
 import { plan } from '../src/lib/data';
 
 const MON = '2026-12-21', SAT = '2026-12-26';
@@ -86,5 +86,14 @@ describe('그날 목표 달성률 (캘린더 채우기)', () => {
   it('캘린더 칸에 달성률이 들어간다', () => {
     const { rows } = calendar('2026-12-21', '2026-12-27', { '2026-12-22': L(0, 10) }, '2026-12-23');
     expect(rows[0].map(c => c.progress)).toEqual([0, 0.25, 0, 0, 0, 0, 0]);
+  });
+});
+
+describe('하루 새 개념 한도', () => {
+  it('하루 3개까지, 다 배우면 0', () => {
+    expect(newLeftToday(undefined)).toBe(3);
+    expect(newLeftToday({ n: 1, q: 0, done: 0 })).toBe(2);
+    expect(newLeftToday({ n: 3, q: 0, done: 0 })).toBe(0);
+    expect(newLeftToday({ n: 5, q: 0, done: 0 })).toBe(0);
   });
 });
