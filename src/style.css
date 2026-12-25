@@ -60,3 +60,21 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .cc.ct{border:2px solid var(--red);font-weight:700}
 .cc.co{border-color:transparent;background:none}
 .cc.cm{--base:var(--soft);color:var(--mute)}
+
+.fig{margin:0}
+.fig svg{display:block;width:100%;height:auto}
+.fig figcaption{margin-top:6px;font-size:14px}
+.fig .ax{stroke:var(--mute);stroke-width:1}
+.fig .cv{fill:none;stroke:var(--red);stroke-width:2.2}
+.fig .cm{fill:none;stroke:var(--mute);stroke-width:1.8}
+.fig .fa{fill:var(--red);opacity:.28}
+.fig .fm{fill:var(--mute);opacity:.35}
+.fig .dl{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 3}
+.fig .hl{stroke:var(--ink);stroke-width:2}
+.fig .br{fill:none;stroke:var(--ink);stroke-width:1.2}
+.fig .bx{fill:none;stroke:var(--ink);stroke-width:1.6}
+.fig .dot{fill:var(--red)}
+.fig text{font-size:12px}
+.fig .tx{fill:var(--ink);font-weight:700}
+.fig .tk{fill:var(--mute)}
+.fig .tr{fill:var(--red);font-weight:700}

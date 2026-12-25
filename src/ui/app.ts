@@ -4,6 +4,7 @@ import { diffDays, isWeekend, today } from '../lib/dates';
 import { calendar, currentWeek, GOAL_NEW, GOAL_Q, isDayComplete, newLeftToday, streak } from '../lib/goal';
 import { esc, linkTerms, termRegex } from '../lib/glossary';
 import { toLines } from '../lib/layout';
+import { figure } from '../lib/figures';
 import { isIdle, newSession, recordEvent, type RecEvent, type StudySession } from '../lib/session';
 import { allQuestionIds, applyAnswer, dueIds, nextInterval, scheduleTomorrow, weakIds } from '../lib/srs';
 import { loadState, saveSession, saveState, SESSIONS_KEY } from '../lib/storage';
@@ -74,6 +75,7 @@ function home() {
    <button class="btn" id="bWeak" ${wk.length && cloud !== 'wait' ? '' : 'disabled'}>약점만 다시 풀기<small>${wk.length ? `약점 ${wk.length}문제` : '아직 약점 문제가 없어요'}</small></button>
    <button class="btn" id="bPrac" ${seen && cloud !== 'wait' ? '' : 'disabled'}>무한 연습<small>${seen ? '배운 개념을 새로운 방식으로 · 10문제씩' : '개념을 1개 이상 배우면 열려요'}</small></button>
   </div>
+  ${cloud === 'wait' ? '' : seenListHTML()}
   <h2 style="font-size:20px;margin:28px 0 6px">과목별 정답률</h2>
   <p class="note" style="margin:0 0 6px">과목마다 40점 미만이면 과락. 정답률 50% 미만이면 경고합니다.</p>
   ${subjects.map(s => {
@@ -89,6 +91,7 @@ function home() {
   $('bRev')!.onclick = () => start('rev');
   $('bWeak')!.onclick = () => start('weak');
   $('bPrac')!.onclick = () => start('prac');
+  document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b => (b.onclick = () => view(b.dataset.view!)));
   const rb = $('bReset')!;
   let armed = false;
   rb.onclick = () => {
@@ -137,6 +140,26 @@ function planHTML() {
    <div class="note" style="margin-top:8px">2027년 시험일은 아직 미공고. 2월 말 개념 완성을 목표로 잡은 계획입니다.</div></details></section>`;
 }
 
+// ── 배운 개념 다시 보기 (읽기만 — 진도·기록은 바뀌지 않음) ──
+function seenListHTML() {
+  const list = C.filter(c => st.seen[c.id]);
+  if (!list.length) return '';
+  return `<details class="seen" style="margin-top:18px"><summary style="cursor:pointer;font-weight:700;min-height:44px">배운 개념 다시 보기 (${list.length}) · 📈 = 그래프 있음</summary>
+   ${subjects.map(s => {
+    const cs = list.filter(c => c.subject === s.id);
+    return cs.length ? `<div class="note" style="margin:10px 0 4px">${esc(s.name)}</div>`
+      + cs.map(c => `<button class="btn wide" data-view="${c.id}" style="margin-bottom:6px">${esc(c.title)}${figure(c.id) ? ' 📈' : ''}</button>`).join('') : '';
+  }).join('')}</details>`;
+}
+
+function view(id: string) {
+  app.innerHTML = `<button id="bHome" class="link" style="min-height:44px">← 홈</button><section class="card">${conceptHTML(CI[id])}</section>
+   <button class="btn main wide" id="bH">홈으로</button>`;
+  $('bHome')!.onclick = home;
+  $('bH')!.onclick = home;
+  scrollTo(0, 0);
+}
+
 // ── 학습 세션 ────────────────────────────────────────
 function start(m: Mode) {
   let items: Item[];
@@ -161,9 +184,15 @@ function sec(label: string, text: string, title: string) {
   return `<div class="row"><b>${label}</b>${body}</div>`;
 }
 
+function fig(id: string) {
+  const f = figure(id);
+  return f ? `<figure class="row fig"><b>그림으로 보기</b>${f.svg}<figcaption>${esc(f.cap)}</figcaption></figure>` : '';
+}
+
 function conceptHTML(c: Concept) {
   return `<div class="tag">${esc(SUBJ[c.subject].name)} · 개념 카드</div><h2>${esc(c.title)}</h2>
   ${sec('한 줄 정의', c.definition, c.title)}
+  ${fig(c.id)}
   ${sec('쉽게 말하면', c.easy, c.title)}
   ${sec('시험 포인트', c.examPoint, c.title)}
   <p class="note" style="margin:10px 0 0">밑줄 친 용어를 누르면 쉬운 풀이가 나와요.</p>`;
