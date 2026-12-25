@@ -74,7 +74,7 @@ function home() {
    <button class="btn main" id="bNew" ${nf.length && cloud !== 'wait' ? '' : 'disabled'}>새 개념 배우기<small>${nf.length ? `${nf[0].week}주차 계획 순서대로 · ${nf.length}개 개념` : anyUnseen() ? `오늘 새 개념 ${GOAL_NEW}개 완료 · 내일 이어서 (문제는 계속 풀 수 있어요)` : '모든 개념을 봤어요'}</small></button>
    <button class="btn" id="bRev" ${dq.length && cloud !== 'wait' ? '' : 'disabled'}>오늘 복습<small>${dq.length ? dq.length + '문제' : '예정된 복습 없음'}</small></button>
    <button class="btn" id="bWeak" ${wk.length && cloud !== 'wait' ? '' : 'disabled'}>약점만 다시 풀기<small>${wk.length ? `약점 ${wk.length}문제` : '아직 약점 문제가 없어요'}</small></button>
-   <button class="btn" id="bPair" ${openPairCount(st.seen) && cloud !== 'wait' ? '' : 'disabled'}>짝 용어 입력<small>${openPairCount(st.seen) ? '헷갈리는 두 용어를 직접 쓰기 · 5쌍' : '짝이 되는 개념을 배우면 열려요'}</small></button>
+   <button class="btn" id="bPair" ${openPairCount(st.seen) && cloud !== 'wait' ? '' : 'disabled'}>용어 직접 쓰기<small>${openPairCount(st.seen) ? '오늘 공부·복습한 개념부터 · 5문제' : '개념을 1개 이상 배우면 열려요'}</small></button>
    <button class="btn" id="bPrac" ${seen && cloud !== 'wait' ? '' : 'disabled'}>무한 연습<small>${seen ? '배운 개념을 새로운 방식으로 · 10문제씩' : '개념을 1개 이상 배우면 열려요'}</small></button>
   </div>
   ${cloud === 'wait' ? '' : seenListHTML()}
@@ -93,11 +93,7 @@ function home() {
   $('bRev')!.onclick = () => start('rev');
   $('bWeak')!.onclick = () => start('weak');
   $('bPrac')!.onclick = () => start('prac');
-  $('bPair')!.onclick = () => {
-    rec({ k: 'start', mode: 'pair' });
-    startPairs(app, st.seen, () => rec({ k: 't' }), home);
-    scrollTo(0, 0);
-  };
+  $('bPair')!.onclick = () => writeTerms();
   document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b => (b.onclick = () => view(b.dataset.view!)));
   const rb = $('bReset')!;
   let armed = false;
@@ -146,6 +142,14 @@ function planHTML() {
    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">${plan.length}주 전체 계획 보기</summary>
    ${plan.map(p => `<div class="wk ${w && w.week === p.week ? 'now' : ''}"><span>${p.week}주 ${md(p.start)}</span><span><b>${esc(p.title)}</b><br>${esc(p.topics)}</span></div>`).join('')}
    <div class="note" style="margin-top:8px">2027년 시험일은 아직 미공고. 2월 말 개념 완성을 목표로 잡은 계획입니다.</div></details></section>`;
+}
+
+/** 용어 직접 쓰기. only를 주면 방금 공부한 개념만 */
+function writeTerms(only?: string[]) {
+  ses = null;
+  rec({ k: 'start', mode: 'pair' });
+  startPairs(app, st, () => rec({ k: 't' }), home, only);
+  scrollTo(0, 0);
 }
 
 // ── 배운 개념 다시 보기 (읽기만 — 진도·기록은 바뀌지 않음) ──
@@ -308,14 +312,19 @@ function done() {
   const s = ses!;
   evalToday();
   const r = s.tot ? Math.round((s.ok * 100) / s.tot) : 0;
+  // 이번에 푼 개념 (연습 모드는 제외)
+  const ids = s.m === 'prac' ? [] : [...new Set(s.items.flatMap(it => (it.k === 'q' ? [QI[it.id].c.id] : [])))];
   app.innerHTML = head + `<section class="card" style="text-align:center">
    <div class="note">이번 학습 결과</div><div class="big" style="font-size:72px;margin:8px 0">${r}%</div>
    <p>${s.tot}문제 중 ${s.ok}문제 정답</p>
    <p class="note">${s.m === 'prac' ? '연습에서 틀린 개념은 내일 복습에 다시 나옵니다.' : '틀린 문제는 내일, 맞힌 문제는 1 → 3 → 7 → 14일 간격으로 다시 나옵니다.'}</p>
    <p class="note">오늘 푼 문제 ${lg().q} / ${GOAL_Q}</p></section>
    ${s.m === 'prac' ? '<button class="btn main wide" id="bMore" style="margin-bottom:10px">10문제 더 풀기</button>' : ''}
-   <button class="btn ${s.m === 'prac' ? '' : 'main'} wide" id="bH">홈으로</button>`;
+   ${ids.length ? '<button class="btn main wide" id="bWrite" style="margin-bottom:10px">방금 공부한 용어 써보기</button>' : ''}
+   <button class="btn ${s.m === 'prac' || ids.length ? '' : 'main'} wide" id="bH">홈으로</button>`;
   $('bH')!.onclick = home;
+  const bw = $('bWrite');
+  if (bw) bw.onclick = () => writeTerms(ids);
   const bm = $('bMore');
   if (bm) bm.onclick = () => start('prac');
 }

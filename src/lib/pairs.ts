@@ -1,9 +1,32 @@
-// 짝 용어 입력 (주관식) — docs/SPEC.md 2.10. 순수 함수.
+// 용어 직접 쓰기 (주관식) — docs/SPEC.md 2.10. 순수 함수.
+import { addDays } from './dates';
+import { IV } from './srs';
+import type { Concept, State } from './types';
+
 export interface Side { desc: string; answer: string; alias: string[] }
-export interface Pair { id: string; concepts: string[]; a: Side; b: Side; diff: string }
+/** data/pairs.json: 서로 다른 카드의 헷갈리는 짝 */
+export interface CuratedPair { id: string; concepts: string[]; a: Side; b: Side; diff: string }
+/** 문제 하나 = 설명 1개 이상 → 용어 입력 */
+export interface Pair { id: string; concepts: string[]; sides: Side[]; note: { label: string; text: string } }
 /** r 맞힌 횟수, w 틀린 횟수, ok 마지막에 맞혔는가 */
 export interface PairRec { r: number; w: number; ok: boolean }
 export type PairLog = Record<string, PairRec>;
+
+/** 카드마다 하나 + 헷갈리는 짝 */
+export function buildPairs(concepts: Concept[], terms: Record<string, Side[]>, curated: CuratedPair[]): Pair[] {
+  return [
+    ...concepts.filter(c => terms[c.id]).map(c => ({ id: c.id, concepts: [c.id], sides: terms[c.id], note: { label: '시험 포인트', text: c.examPoint } })),
+    ...curated.map(p => ({ id: p.id, concepts: p.concepts, sides: [p.a, p.b], note: { label: '차이', text: p.diff } })),
+  ];
+}
+
+/** 오늘 공부한(답한) 개념 + 오늘 복습할 개념 */
+export function todayConcepts(concepts: Concept[], st: State, today: string): Set<string> {
+  return new Set(concepts.filter(c => c.questions.some(q => {
+    const p = st.p[q.id];
+    return !!p && (p.d <= today || p.d === addDays(today, p.b > 0 ? IV[p.b - 1] : 1));
+  })).map(c => c.id));
+}
 
 export const PAIRS_PER_SESSION = 5;
 
@@ -23,13 +46,11 @@ export const chosung = (s: string): string =>
 /** 배운 개념으로만 이뤄진 짝 */
 export const openPairs = (pairs: Pair[], seen: Record<string, 1>): Pair[] => pairs.filter(p => p.concepts.every(c => seen[c]));
 
-/** 마지막에 틀린 짝 → 안 풀어 본 짝 → 덜 푼 짝 순 (같으면 무작위) */
-export function pickPairs(open: Pair[], log: PairLog, rng: () => number, n = PAIRS_PER_SESSION): Pair[] {
-  const rank = (p: Pair) => {
-    const x = log[p.id];
-    return !x ? 1 : !x.ok ? 0 : 1 + x.r + x.w;
-  };
-  return open.map(p => ({ p, k: rank(p), t: rng() })).sort((x, y) => x.k - y.k || x.t - y.t).slice(0, n).map(x => x.p);
+/** 마지막에 틀린 것 → 오늘 학습·복습한 개념 → 나머지. 같은 묶음 안에서는 덜 푼 것 먼저 */
+export function pickPairs(open: Pair[], log: PairLog, rng: () => number, today: Set<string> = new Set(), n = PAIRS_PER_SESSION): Pair[] {
+  const group = (p: Pair) => (log[p.id] && !log[p.id].ok ? 0 : p.concepts.some(c => today.has(c)) ? 1 : 2);
+  const tries = (p: Pair) => (log[p.id] ? log[p.id].r + log[p.id].w : 0);
+  return open.map(p => ({ p, g: group(p), k: tries(p), t: rng() })).sort((x, y) => x.g - y.g || x.k - y.k || x.t - y.t).slice(0, n).map(x => x.p);
 }
 
 export function recordPair(log: PairLog, id: string, ok: boolean): PairLog {

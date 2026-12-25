@@ -1,11 +1,17 @@
-// 짝 용어 입력 화면. 진도·복습 일정·오늘 목표는 바꾸지 않고, 짝 기록만 따로 저장한다.
+// 용어 직접 쓰기 화면. 진도·복습 일정·오늘 목표는 바꾸지 않고, 쓰기 기록만 따로 저장한다.
 import pairsJson from '../../data/pairs.json';
+import termsJson from '../../data/terms.json';
+import { concepts } from '../lib/data';
+import { today } from '../lib/dates';
+import type { State } from '../lib/types';
 import { loadPairLog, savePairLog } from '../lib/cloud';
 import { esc } from '../lib/glossary';
-import { chosung, isCorrect, mergePairLog, openPairs, pickPairs, recordPair, type Pair, type PairLog } from '../lib/pairs';
+import { shuffle } from '../lib/study';
+import { buildPairs, chosung, isCorrect, mergePairLog, openPairs, pickPairs, recordPair, todayConcepts, type CuratedPair, type PairLog, type Side } from '../lib/pairs';
 
-const PAIRS = pairsJson as Pair[];
+const PAIRS = buildPairs(concepts, termsJson as Record<string, Side[]>, pairsJson as CuratedPair[]);
 const KEY = 'bdq-pairs-v1';
+const MARK = 'ⓐⓑⓒⓓⓔⓕ';
 let cloudOn = false;
 
 const readLog = (): PairLog => {
@@ -28,8 +34,10 @@ export async function syncPairLog(): Promise<void> {
 export const resetPairLog = () => { log = {}; persist(); };
 export const openPairCount = (seen: Record<string, 1>) => openPairs(PAIRS, seen).length;
 
-export function startPairs(app: HTMLElement, seen: Record<string, 1>, onAnswer: () => void, home: () => void) {
-  const queue = pickPairs(openPairs(PAIRS, seen), log, Math.random);
+/** only를 주면 그 개념들의 카드 문제만 (방금 공부한 용어) */
+export function startPairs(app: HTMLElement, st: State, onAnswer: () => void, home: () => void, only?: string[]) {
+  const open = openPairs(PAIRS, st.seen).filter(p => !only || only.includes(p.id));
+  const queue = pickPairs(open, log, Math.random, todayConcepts(concepts, st, today()));
   const total = queue.length;
   const retried = new Set<string>();
   let i = 0, right = 0;
@@ -41,10 +49,10 @@ export function startPairs(app: HTMLElement, seen: Record<string, 1>, onAnswer: 
   function ask() {
     if (i >= queue.length) return finish();
     const p = queue[i];
-    const sides = Math.random() < 0.5 ? [p.a, p.b] : [p.b, p.a];
-    app.innerHTML = top() + `<section class="card"><div class="tag">짝 용어 입력 · 설명을 보고 용어를 쓰세요</div>
-      <form id="pf" autocomplete="off">${sides.map((s, n) => `<div class="row pr"><p class="pt"><b class="tm">${'ⓐⓑ'[n]}</b> ${esc(s.desc)}</p>
-        <input id="in${n}" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="용어 입력" aria-label="${'ⓐⓑ'[n]} 용어">
+    const sides = shuffle(p.sides, Math.random);
+    app.innerHTML = top() + `<section class="card"><div class="tag">용어 직접 쓰기 · 설명을 보고 용어를 쓰세요</div>
+      <form id="pf" autocomplete="off">${sides.map((s, n) => `<div class="row pr"><p class="pt"><b class="tm">${MARK[n]}</b> ${esc(s.desc)}</p>
+        <input id="in${n}" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="용어 입력" aria-label="${MARK[n]} 용어">
         <button type="button" class="link" data-h="${n}">초성 힌트</button><div id="r${n}" aria-live="polite"></div></div>`).join('')}
         <button class="btn main wide" id="pGo" type="submit">정답 확인</button></form><div id="pd"></div></section>`;
     on('pHome', home);
@@ -55,8 +63,10 @@ export function startPairs(app: HTMLElement, seen: Record<string, 1>, onAnswer: 
     input(0).focus();
     app.querySelector<HTMLFormElement>('#pf')!.onsubmit = e => {
       e.preventDefault();
-      // 첫 칸에서 Enter를 누르면 채점하지 않고 둘째 칸으로
-      if (document.activeElement === input(0) && !input(1).value.trim()) return input(1).focus();
+      // Enter: 아래에 빈 칸이 남아 있으면 채점하지 않고 그 칸으로
+      const cur = sides.findIndex((_, n) => input(n) === document.activeElement);
+      const empty = sides.findIndex((_, n) => n > cur && !input(n).value.trim());
+      if (cur >= 0 && empty >= 0) return input(empty).focus();
       grade();
     };
 
@@ -75,15 +85,15 @@ export function startPairs(app: HTMLElement, seen: Record<string, 1>, onAnswer: 
         ok[n] = true;
         app.querySelector('#r' + n)!.innerHTML = `<div class="fb">맞음 처리 · ${esc(sides[n].answer)}</div>`;
       }));
-      app.querySelector('#pd')!.innerHTML = `<div class="quote"><b>차이</b> · ${esc(p.diff)}</div>
+      app.querySelector('#pd')!.innerHTML = `<div class="quote"><b>${p.note.label}</b> · ${esc(p.note.text)}</div>
         <button class="btn main wide" id="pNext" style="margin-top:12px">다음 →</button>`;
       on('pNext', () => {
-        const good = ok[0] && ok[1];
+        const good = ok.every(Boolean);
         if (!retried.has(p.id)) {
           log = recordPair(log, p.id, good); // 첫 시도만 기록
           persist();
           if (good) right++;
-          else { retried.add(p.id); queue.push(p); } // 틀린 짝은 이번에 한 번 더
+          else { retried.add(p.id); queue.push(p); } // 틀린 것은 이번에 한 번 더
         }
         onAnswer();
         i++;
@@ -93,9 +103,9 @@ export function startPairs(app: HTMLElement, seen: Record<string, 1>, onAnswer: 
   }
 
   function finish() {
-    app.innerHTML = `<section class="card" style="text-align:center;margin-top:24px"><div class="note">짝 용어 입력 결과</div>
-      <div class="big" style="font-size:56px;margin:8px 0">${right}/${total}</div><p>처음에 두 용어를 모두 맞힌 짝</p>
-      <p class="note">틀린 짝은 다음에 먼저 나옵니다. 하루 목표 문제 수에는 들어가지 않아요.</p></section>
+    app.innerHTML = `<section class="card" style="text-align:center;margin-top:24px"><div class="note">용어 직접 쓰기 결과</div>
+      <div class="big" style="font-size:56px;margin:8px 0">${right}/${total}</div><p>처음에 용어를 모두 맞힌 문제</p>
+      <p class="note">틀린 것은 다음에 먼저 나옵니다. 하루 목표 문제 수에는 들어가지 않아요.</p></section>
       <button class="btn main wide" id="pH">홈으로</button>`;
     on('pH', home);
   }
