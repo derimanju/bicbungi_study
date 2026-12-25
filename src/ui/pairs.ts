@@ -34,10 +34,9 @@ export async function syncPairLog(): Promise<void> {
 export const resetPairLog = () => { log = {}; persist(); };
 export const openPairCount = (seen: Record<string, 1>) => openPairs(PAIRS, seen).length;
 
-/** only를 주면 그 개념들의 카드 문제만 (방금 공부한 용어) */
-export function startPairs(app: HTMLElement, st: State, onAnswer: () => void, home: () => void, only?: string[]) {
-  const open = openPairs(PAIRS, st.seen).filter(p => !only || only.includes(p.id));
-  const queue = pickPairs(open, log, Math.random, todayConcepts(concepts, st, today()));
+/** 복습의 마지막 단계. summary: 앞서 푼 OX 결과 (없으면 빈 문자열) */
+export function startPairs(app: HTMLElement, st: State, n: number, summary: string, onAnswer: () => void, home: () => void) {
+  const queue = pickPairs(openPairs(PAIRS, st.seen), log, Math.random, todayConcepts(concepts, st, today()), n);
   const total = queue.length;
   const retried = new Set<string>();
   let i = 0, right = 0;
@@ -50,7 +49,7 @@ export function startPairs(app: HTMLElement, st: State, onAnswer: () => void, ho
     if (i >= queue.length) return finish();
     const p = queue[i];
     const sides = shuffle(p.sides, Math.random);
-    app.innerHTML = top() + `<section class="card"><div class="tag">용어 직접 쓰기 · 설명을 보고 용어를 쓰세요</div>
+    app.innerHTML = top() + `<section class="card"><div class="tag">복습 마무리 · 용어 직접 쓰기</div>
       <form id="pf" autocomplete="off">${sides.map((s, n) => `<div class="row pr"><p class="pt"><b class="tm">${MARK[n]}</b> ${esc(s.desc)}</p>
         <input id="in${n}" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="용어 입력" aria-label="${MARK[n]} 용어">
         <button type="button" class="link" data-h="${n}">초성 힌트</button><div id="r${n}" aria-live="polite"></div></div>`).join('')}
@@ -103,9 +102,9 @@ export function startPairs(app: HTMLElement, st: State, onAnswer: () => void, ho
   }
 
   function finish() {
-    app.innerHTML = `<section class="card" style="text-align:center;margin-top:24px"><div class="note">용어 직접 쓰기 결과</div>
-      <div class="big" style="font-size:56px;margin:8px 0">${right}/${total}</div><p>처음에 용어를 모두 맞힌 문제</p>
-      <p class="note">틀린 것은 다음에 먼저 나옵니다. 하루 목표 문제 수에는 들어가지 않아요.</p></section>
+    app.innerHTML = `<section class="card" style="text-align:center;margin-top:24px"><div class="note">복습 완료</div>${summary}
+      <div class="big" style="font-size:56px;margin:8px 0">${right}/${total}</div><p>용어 쓰기 (처음에 모두 맞힌 문제)</p>
+      <p class="note">틀린 것은 다음에 먼저 나옵니다. 용어 쓰기는 하루 목표 문제 수에 들어가지 않아요.</p></section>
       <button class="btn main wide" id="pH">홈으로</button>`;
     on('pH', home);
   }

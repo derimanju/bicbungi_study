@@ -131,3 +131,13 @@ export function subjectStat(concepts: Concept[], subjectId: number, st: State) {
 
 export const FAIL_RISK_PCT = 50;
 export const isFailRisk = (s: { n: number; pct: number | null }) => s.n > 0 && (s.pct ?? 0) < FAIL_RISK_PCT;
+
+/** 합친 복습: OX 목표 분량과 마지막에 붙는 용어 쓰기 문제 수 */
+export const REVIEW_OX = 20;
+export const REVIEW_TERMS = 3;
+
+/** 오늘 복습할 것은 모두, 남는 자리(20문제까지)는 약점으로 채운다. 순서는 복습 → 약점 */
+export function reviewIds(due: string[], weak: string[], rng: Rng, max = REVIEW_OX): string[] {
+  const extra = shuffle(weak.filter(id => !due.includes(id)), rng).slice(0, Math.max(0, max - due.length));
+  return [...shuffle(due, rng), ...extra];
+}

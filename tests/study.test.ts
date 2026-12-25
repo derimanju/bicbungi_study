@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { concepts, glossary } from '../src/lib/data';
-import { freshConcepts, unseenCount, isFailRisk, mask, multipleChoice, newConceptItems, practiceItems, subjectStat } from '../src/lib/study';
+import { freshConcepts, unseenCount, isFailRisk, mask, multipleChoice, newConceptItems, practiceItems, subjectStat, reviewIds } from '../src/lib/study';
 import { emptyState, type Rng } from '../src/lib/types';
 
 /** 고정 시드 난수 */
@@ -120,5 +120,18 @@ describe('과목별 정답률', () => {
     expect(isFailRisk(s4)).toBe(true);
     expect(subjectStat(concepts, 1, st).pct).toBeNull();
     expect(isFailRisk(subjectStat(concepts, 1, st))).toBe(false);
+  });
+});
+
+describe('합친 복습', () => {
+  const ids = (n: number, k: string) => Array.from({ length: n }, (_, i) => k + i);
+  it('복습은 모두, 약점은 20문제까지만 채운다 (중복 없음)', () => {
+    const r = reviewIds(ids(15, 'd'), [...ids(10, 'w'), 'd0'], seeded(3));
+    expect(r).toHaveLength(20);
+    expect(new Set(r).size).toBe(20);
+    expect(r.slice(0, 15).every(x => x.startsWith('d'))).toBe(true);
+  });
+  it('복습이 20개를 넘으면 복습만 모두', () => {
+    expect(reviewIds(ids(25, 'd'), ids(5, 'w'), seeded(3))).toHaveLength(25);
   });
 });
