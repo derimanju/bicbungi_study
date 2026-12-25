@@ -2,6 +2,7 @@
 // 경로: sessions/<세션 id>, 진도는 progress/main  (규칙: 읽기·쓰기 모두 owner만. 공개 페이지 방문자는 못 읽고 못 씀)
 // db를 쓸 수 없는 곳(로컬 실행, 로그아웃, 소유자 아님)에서는 조용히 건너뛰고 localStorage 기록만 남는다.
 import { normalize } from './migrate';
+import type { PairLog } from './pairs';
 import type { StudySession } from './session';
 import type { State } from './types';
 
@@ -94,4 +95,21 @@ async function flushProgress(): Promise<void> {
     pBusy = false;
     if (pNext) saveProgress(pNext);
   }
+}
+
+// ── 짝 용어 기록 (progress/pairs) ─────────────────────
+const PAIRS_DOC = 'progress/pairs';
+/** db를 못 쓰면 null, 아직 없으면 빈 기록 */
+export async function loadPairLog(): Promise<PairLog | null> {
+  const db = await getDb();
+  if (!db) return null;
+  try {
+    const snap = await db.doc(PAIRS_DOC).get();
+    if (!snap.exists) return {};
+    const d = snap.data() as { log?: PairLog } | null;
+    return JSON.parse(JSON.stringify(d?.log ?? {})) as PairLog;
+  } catch { return null; }
+}
+export async function savePairLog(log: PairLog): Promise<void> {
+  try { await (await getDb())?.doc(PAIRS_DOC).set({ log, savedAt: new Date().toISOString() }); } catch { /* 다음에 다시 */ }
 }

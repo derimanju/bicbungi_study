@@ -3,6 +3,7 @@ import { concepts, glossary, plan, PLAN_END, subjects } from '../lib/data';
 import { diffDays, isWeekend, today } from '../lib/dates';
 import { calendar, currentWeek, GOAL_NEW, GOAL_Q, isDayComplete, newLeftToday, streak } from '../lib/goal';
 import { esc, linkTerms, termRegex } from '../lib/glossary';
+import { openPairCount, resetPairLog, startPairs, syncPairLog } from './pairs';
 import { toLines } from '../lib/layout';
 import { figure } from '../lib/figures';
 import { isIdle, newSession, recordEvent, type RecEvent, type StudySession } from '../lib/session';
@@ -73,6 +74,7 @@ function home() {
    <button class="btn main" id="bNew" ${nf.length && cloud !== 'wait' ? '' : 'disabled'}>새 개념 배우기<small>${nf.length ? `${nf[0].week}주차 계획 순서대로 · ${nf.length}개 개념` : anyUnseen() ? `오늘 새 개념 ${GOAL_NEW}개 완료 · 내일 이어서 (문제는 계속 풀 수 있어요)` : '모든 개념을 봤어요'}</small></button>
    <button class="btn" id="bRev" ${dq.length && cloud !== 'wait' ? '' : 'disabled'}>오늘 복습<small>${dq.length ? dq.length + '문제' : '예정된 복습 없음'}</small></button>
    <button class="btn" id="bWeak" ${wk.length && cloud !== 'wait' ? '' : 'disabled'}>약점만 다시 풀기<small>${wk.length ? `약점 ${wk.length}문제` : '아직 약점 문제가 없어요'}</small></button>
+   <button class="btn" id="bPair" ${openPairCount(st.seen) && cloud !== 'wait' ? '' : 'disabled'}>짝 용어 입력<small>${openPairCount(st.seen) ? '헷갈리는 두 용어를 직접 쓰기 · 5쌍' : '짝이 되는 개념을 배우면 열려요'}</small></button>
    <button class="btn" id="bPrac" ${seen && cloud !== 'wait' ? '' : 'disabled'}>무한 연습<small>${seen ? '배운 개념을 새로운 방식으로 · 10문제씩' : '개념을 1개 이상 배우면 열려요'}</small></button>
   </div>
   ${cloud === 'wait' ? '' : seenListHTML()}
@@ -91,6 +93,11 @@ function home() {
   $('bRev')!.onclick = () => start('rev');
   $('bWeak')!.onclick = () => start('weak');
   $('bPrac')!.onclick = () => start('prac');
+  $('bPair')!.onclick = () => {
+    rec({ k: 'start', mode: 'pair' });
+    startPairs(app, st.seen, () => rec({ k: 't' }), home);
+    scrollTo(0, 0);
+  };
   document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b => (b.onclick = () => view(b.dataset.view!)));
   const rb = $('bReset')!;
   let armed = false;
@@ -98,6 +105,7 @@ function home() {
     if (!armed) { armed = true; rb.textContent = '한 번 더 누르면 초기화됩니다'; return; }
     st = emptyState();
     saveState(st);
+    resetPairLog();
     if (cloud === 'on') saveProgress(st, true);
     home();
   };
@@ -371,6 +379,7 @@ async function setupCloudProgress() {
   const merged = remote === 'none' ? st : mergeState(st, remote);
   st = merged;
   saveState(st);
+  await Promise.race([syncPairLog(), new Promise(r => setTimeout(r, 4000))]);
   cloud = 'on';
   if (remote === 'none' || !sameState(merged, remote)) saveProgress(st, true);
   if (!ses) home();

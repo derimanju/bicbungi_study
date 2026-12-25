@@ -25,7 +25,7 @@ export function newSession(now: number, rand: string): { id: string; data: Study
   };
 }
 
-export type RecEvent = { k: 'start'; mode: string } | { k: 'c'; subject: string } | { k: 'q'; subject: string; ok: boolean };
+export type RecEvent = { k: 'start'; mode: string } | { k: 't' } | { k: 'c'; subject: string } | { k: 'q'; subject: string; ok: boolean };
 
 /** 이벤트 하나를 반영한 새 세션 (원본은 바꾸지 않음). subject는 '1과목' 같은 짧은 이름, 없으면 '기타' */
 export function recordEvent(s: StudySession, ev: RecEvent, now: number): StudySession {
@@ -38,6 +38,7 @@ export function recordEvent(s: StudySession, ev: RecEvent, now: number): StudySe
   d.endedAtMs = now;
   d.endedAt = kst(now);
   d.minutes = Math.round((now - d.startedAtMs) / 6e3) / 10;
+  if (ev.k === 't') return d; // 짝 용어 입력: 시간만
   const b = d.bySubject[ev.subject] ?? (d.bySubject[ev.subject] = { answered: 0, correct: 0, newConcepts: 0 });
   if (ev.k === 'c') { d.newConcepts++; b.newConcepts++; }
   else { d.answered++; b.answered++; if (ev.ok) { d.correct++; b.correct++; } }

@@ -16,6 +16,7 @@ claude.ai에서 단일 HTML 시제품으로 검증을 마쳤고, 이 저장소�
 | `prototype/index.html` | 현재 시제품 전체 (단일 파일, 브라우저로 바로 열림). **동작의 기준(reference)** |
 | `data/concepts.json` | 개념 카드 136개 + OX 272문제. 계획 1~9주차 모두 (주차별 12~18개). 10주차는 총복습 주간이라 새 카드 없음 |
 | `data/glossary.json` | 용어 풀이 469개 (설명 속 어려운 단어를 누르면 표시) |
+| `data/pairs.json` | 짝 용어 입력(주관식)용 헷갈리는 용어 짝. 설명에 정답이 드러나면 안 됨(테스트가 확인) |
 | `data/subjects.json` | 4과목과 과목별 빈출 단원·교재 추정 출제 비중 |
 | `data/plan.json` | 10주 개념 완성 계획 (2026-12-19 ~ 2027-02-28, 1주차만 9일) |
 | `docs/SPEC.md` | 기능 명세, 규칙, 데이터 모델 (시제품 그대로) |
@@ -24,7 +25,7 @@ claude.ai에서 단일 HTML 시제품으로 검증을 마쳤고, 이 저장소�
 ## 앱 구조 (P0 완료: Vite + TypeScript PWA)
 | 경로 | 내용 |
 |---|---|
-| `src/lib/` | **순수 함수** (화면과 무관, 단위 테스트 대상) — `srs.ts` 간격 반복, `goal.ts` 오늘 목표·연속일·캘린더, `study.ts` 새 개념·무한 연습·정답률, `migrate.ts` 시제품 진도 이전, `session.ts` 학습 세션 기록, `glossary.ts` 용어 링크, `layout.ts` 설명 줄 나누기, `figures.ts` 개념 그래프(SVG) |
+| `src/lib/` | **순수 함수** (화면과 무관, 단위 테스트 대상) — `srs.ts` 간격 반복, `goal.ts` 오늘 목표·연속일·캘린더, `study.ts` 새 개념·무한 연습·정답률, `migrate.ts` 시제품 진도 이전, `session.ts` 학습 세션 기록, `glossary.ts` 용어 링크, `layout.ts` 설명 줄 나누기, `figures.ts` 개념 그래프(SVG), `pairs.ts` 짝 용어 채점·출제 |
 | `src/lib/storage.ts` | localStorage: 진도 `bdq-v2` (웹페이지에서는 `cloud.ts`가 아티팩트 DB `progress/main`과 합쳐 저장, `merge.ts`)(없으면 `bdq-v1`을 변환해 옮김, 원본 보존), 세션 기록 `bdq-sessions-v1` (웹페이지에서는 `cloud.ts`가 아티팩트 DB `sessions/`에도 올림, owner만 읽기) |
 | `src/ui/app.ts` | 화면 (시제품과 같은 마크업·동작) |
 | `tests/` | vitest 단위 테스트 — 규칙을 바꾸면 테스트부터 고친다 |
